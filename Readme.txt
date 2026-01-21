@@ -68,6 +68,39 @@ Test results: 175/185 passed (94.6%)
 Open the UI at http://localhost:8080/ to explore live stats, browse surveys/items, and run core flows.
 Use the API Base URL field to point to a deployed environment.
 
+## V2 Admin/Student Workflow (PostgreSQL + JWT)
+This version is isolated under `/api/v2` and uses PostgreSQL with JWT auth.
+
+1. Start PostgreSQL and create a database (example):
+```bash
+createdb survey_rest
+```
+
+2. Run with the v2 profile and env vars:
+```bash
+SPRING_PROFILES_ACTIVE=v2 \
+DB_URL=jdbc:postgresql://localhost:5432/survey_rest \
+DB_USER=survey_user \
+DB_PASSWORD=survey_pass \
+JWT_SECRET=change-this-secret \
+./gradlew bootRun
+```
+
+### Teacher (Admin) flow
+- Register: `POST /api/v2/admin/register`
+- Login: `POST /api/v2/admin/login`
+- Create survey: `POST /api/v2/surveys`
+- Add question: `POST /api/v2/surveys/{surveyId}/questions`
+- Create session + join code: `POST /api/v2/sessions`
+- View participants: `GET /api/v2/sessions/{sessionId}/participants`
+
+### Student flow
+- Join session: `POST /api/v2/sessions/join`
+- View session: `GET /api/v2/student/session`
+- Answer question: `PUT /api/v2/student/answers/{questionId}`
+
+Student APIs never expose the correct answer.
+
 ## Deployment
 See `DEPLOYMENT.md` for Docker and IBM Cloud Code Engine steps.
 

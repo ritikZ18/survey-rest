@@ -415,3 +415,119 @@ http://localhost:8080/api
 - `400 Bad Request` - Invalid input or state
 - `404 Not Found` - Resource not found
 - `405 Method Not Allowed` - HTTP verb not supported
+
+---
+
+# V2 Admin/Student Workflow (PostgreSQL + JWT)
+
+All V2 endpoints are under `/api/v2` and require JWT, except login/register and join.
+
+## Admin Auth
+
+### Register Admin
+**Endpoint:** `POST /api/v2/admin/register`  
+**Request Body:**
+```json
+{
+  "name": "Prof. Ada",
+  "email": "ada@example.com",
+  "password": "strong-password"
+}
+```
+**Response:** `200 OK`
+```json
+{
+  "token": "jwt-token",
+  "role": "TEACHER",
+  "id": "teacher-id"
+}
+```
+
+### Login Admin
+**Endpoint:** `POST /api/v2/admin/login`  
+**Request Body:**
+```json
+{
+  "email": "ada@example.com",
+  "password": "strong-password"
+}
+```
+
+---
+
+## Survey Authoring (Admin)
+
+### Create Survey
+**Endpoint:** `POST /api/v2/surveys`  
+**Headers:** `Authorization: Bearer <JWT>`  
+**Request Body:**
+```json
+{
+  "title": "Geography Quiz",
+  "description": "World capitals"
+}
+```
+
+### Add Question
+**Endpoint:** `POST /api/v2/surveys/{surveyId}/questions`  
+**Headers:** `Authorization: Bearer <JWT>`  
+**Request Body:**
+```json
+{
+  "questionStem": "Capital of India?",
+  "possibleAnswers": ["Lucknow", "Delhi", "Mumbai", "Jaipur"],
+  "correctAnswer": 1
+}
+```
+
+---
+
+## Sessions (Admin)
+
+### Create Session
+**Endpoint:** `POST /api/v2/sessions`  
+**Headers:** `Authorization: Bearer <JWT>`  
+**Request Body:**
+```json
+{
+  "surveyId": "survey-id",
+  "joinPassword": "student-pass"
+}
+```
+**Response:** join code + join URL.
+
+### List Participants
+**Endpoint:** `GET /api/v2/sessions/{sessionId}/participants`  
+**Headers:** `Authorization: Bearer <JWT>`  
+**Response:** join time, answered count, score, and completion time.
+
+---
+
+## Student Flow
+
+### Join Session
+**Endpoint:** `POST /api/v2/sessions/join`  
+**Request Body:**
+```json
+{
+  "joinCode": "123456",
+  "password": "student-pass",
+  "studentName": "Riya"
+}
+```
+**Response:** student JWT + participantId.
+
+### Get Session (Student)
+**Endpoint:** `GET /api/v2/student/session`  
+**Headers:** `Authorization: Bearer <JWT>`  
+**Response:** questions without correct answers.
+
+### Answer Question (Student)
+**Endpoint:** `PUT /api/v2/student/answers/{questionId}`  
+**Headers:** `Authorization: Bearer <JWT>`  
+**Request Body:**
+```json
+{
+  "answerChoice": 0
+}
+```
