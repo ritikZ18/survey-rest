@@ -13,9 +13,11 @@ public class ApiRootController {
     @GetMapping
     public Map<String, String> root() {
         return Map.of(
-                "message", "Survey API is running ✅",
+                "message", "Survey API is running",
                 "docs", "/swagger-ui.html",
-                "base", "/api"
+                "ui", "/",
+                "base", "/api",
+                "stats", "/api/stats"
         );
     }
 }

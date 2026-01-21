@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SurveyStream Terminal Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body data-theme="kubuntu">
+    <div class="screen">
+      <header class="app-header">
+        <div class="app-title">survey-stream :: kubuntu console</div>
+        <div class="app-actions">
+          <a class="link github" href="https://github.com/ritikZ18/survey-rest.git" target="_blank" rel="noreferrer">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+            </svg>
+            GitHub
+          </a>
+          <a class="link" href="/swagger-ui.html" target="_blank" rel="noreferrer">Swagger</a>
+          <a class="link" href="/api" target="_blank" rel="noreferrer">API Root</a>
+        </div>
+      </header>
+
+      <section class="window">
+        <div class="window-header">
+          <div class="window-controls">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="window-title">konsole - surveystream</div>
+          <div class="window-status">
+            <span id="api-status" class="status-pill status-warn">
+              <span class="status-dot"></span>
+              <span class="status-text">Checking...</span>
+            </span>
+          </div>
+        </div>
+        <div class="window-body">
+          <div class="overview-grid">
+            <div class="overview-text">
+              <p class="prompt">$ surveystream status</p>
+              <h1>Survey management, from authoring to insights.</h1>
+              <p class="muted">
+                Build reusable question banks, launch survey instances, and monitor completion
+                with real-time stats. Optimized for cloud-native deployments.
+              </p>
+              <div class="meta">
+                <div>
+                  <span class="label">Base URL</span>
+                  <code id="base-url-display">/api</code>
+                </div>
+                <div>
+                  <span class="label">UI Mode</span>
+                  <div class="mode-select">
+                    <div id="theme-dropdown" class="theme-dropdown">
+                      <button id="theme-button" class="theme-button" type="button">
+                        <span class="swatch"></span>
+                        <span id="ui-mode-label" class="theme-label">KUBUNTU</span>
+                        <span class="caret">▾</span>
+                      </button>
+                      <div id="theme-menu" class="theme-menu">
+                        <button class="theme-option" data-theme="kubuntu" type="button">
+                          <span class="swatch swatch-kubuntu"></span>
+                          Kubuntu
+                        </button>
+                        <button class="theme-option" data-theme="ubuntu" type="button">
+                          <span class="swatch swatch-ubuntu"></span>
+                          Ubuntu
+                        </button>
+                        <button class="theme-option" data-theme="fedora" type="button">
+                          <span class="swatch swatch-fedora"></span>
+                          Fedora
+                        </button>
+                        <button class="theme-option" data-theme="arch" type="button">
+                          <span class="swatch swatch-arch"></span>
+                          Arch
+                        </button>
+                        <button class="theme-option" data-theme="mint" type="button">
+                          <span class="swatch swatch-mint"></span>
+                          Linux Mint
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-panel">
+              <div class="panel-title">Live stats</div>
+              <div class="stats-grid">
+                <div class="stat">
+                  <span class="stat-label">Survey Items</span>
+                  <strong id="stat-items">--</strong>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Surveys</span>
+                  <strong id="stat-surveys">--</strong>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Instances</span>
+                  <strong id="stat-instances">--</strong>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Item Instances</span>
+                  <strong id="stat-item-instances">--</strong>
+                </div>
+              </div>
+              <div class="state-grid">
+                <div>
+                  <span class="label">Survey States</span>
+                  <div id="survey-state-list" class="state-list"></div>
+                </div>
+                <div>
+                  <span class="label">Instance States</span>
+                  <div id="instance-state-list" class="state-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="window">
+        <div class="window-tabs">
+          <button class="tab-btn active" data-tab="console">Console</button>
+          <button class="tab-btn" data-tab="how">How to use</button>
+          <button class="tab-btn" data-tab="endpoints">Endpoints</button>
+          <button class="tab-btn" data-tab="services">Services</button>
+        </div>
+        <div class="window-body">
+          <div class="tab-panel active" data-tab-panel="console">
+            <div class="console-grid">
+              <div class="console-card">
+                <label class="label">API Base URL</label>
+                <input id="api-base" type="text" value="/api" />
+                <button id="refresh-data" class="btn">Refresh Data</button>
+                <div class="list-block">
+                  <h4>Surveys</h4>
+                  <div id="survey-list" class="data-list"></div>
+                </div>
+                <div class="list-block">
+                  <h4>Survey Items</h4>
+                  <div id="item-list" class="data-list"></div>
+                </div>
+                <div class="list-block">
+                  <h4>Survey Instances</h4>
+                  <div id="instance-list" class="data-list"></div>
+                </div>
+              </div>
+
+              <div class="console-card">
+                <form id="form-item" class="form-block">
+                  <h4>Create Survey Item</h4>
+                  <label class="label" for="question-stem">Question Stem</label>
+                  <input id="question-stem" type="text" placeholder="Enter the question" required />
+                  <label class="label" for="possible-answers">Possible Answers (comma separated)</label>
+                  <input id="possible-answers" type="text" placeholder="A, B, C, D" required />
+                  <label class="label" for="correct-answer">Correct Answer Index (0 based)</label>
+                  <input id="correct-answer" type="number" min="0" step="1" required />
+                  <button class="btn" type="submit">Create Item</button>
+                </form>
+
+                <form id="form-survey" class="form-block">
+                  <h4>Create Survey</h4>
+                  <label class="label" for="survey-name">Survey Name</label>
+                  <input id="survey-name" type="text" placeholder="New survey name" required />
+                  <button class="btn" type="submit">Create Survey</button>
+                </form>
+
+                <form id="form-instance" class="form-block">
+                  <h4>Create Survey Instance</h4>
+                  <label class="label" for="instance-survey-id">Survey ID</label>
+                  <input id="instance-survey-id" type="text" placeholder="Survey id" required />
+                  <label class="label" for="instance-user">User Name</label>
+                  <input id="instance-user" type="text" placeholder="User name" required />
+                  <button class="btn" type="submit">Create Instance</button>
+                </form>
+              </div>
+
+              <div class="console-card">
+                <form id="form-link-item" class="form-block">
+                  <h4>Add Item to Survey</h4>
+                  <label class="label" for="link-survey-id">Survey ID</label>
+                  <input id="link-survey-id" type="text" placeholder="Survey id" required />
+                  <label class="label" for="link-item-id">Item ID</label>
+                  <input id="link-item-id" type="text" placeholder="Item id" required />
+                  <button class="btn" type="submit">Attach Item</button>
+                </form>
+
+                <form id="form-complete" class="form-block">
+                  <h4>Complete Survey</h4>
+                  <label class="label" for="complete-survey-id">Survey ID</label>
+                  <input id="complete-survey-id" type="text" placeholder="Survey id" required />
+                  <button class="btn" type="submit">Mark Completed</button>
+                </form>
+
+                <form id="form-delete-survey" class="form-block danger">
+                  <h4>Delete Survey</h4>
+                  <label class="label" for="delete-survey-id">Survey ID</label>
+                  <input id="delete-survey-id" type="text" placeholder="Survey id" required />
+                  <button class="btn danger" type="submit">Delete Survey</button>
+                </form>
+
+                <form id="form-answer" class="form-block">
+                  <h4>Answer Item Instance</h4>
+                  <label class="label" for="answer-instance-id">Instance ID</label>
+                  <input id="answer-instance-id" type="text" placeholder="Instance id" required />
+                  <label class="label" for="answer-item-id">Item Instance ID</label>
+                  <input id="answer-item-id" type="text" placeholder="Item instance id" required />
+                  <label class="label" for="answer-choice">Answer Choice</label>
+                  <input id="answer-choice" type="number" min="0" step="1" required />
+                  <button class="btn" type="submit">Submit Answer</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="console-output">
+              <div class="output-header">
+                <h4>Console Output</h4>
+                <span id="output-status" class="status-pill muted">Ready</span>
+              </div>
+              <pre id="console-output" class="terminal-output">surveystream@console:~$ ready - run a command</pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="how">
+            <div class="how-grid">
+              <div class="how-card">
+                <h3>Authoring flow</h3>
+                <ol>
+                  <li>Create survey items (questions + answers).</li>
+                  <li>Create a survey shell with a name.</li>
+                  <li>Attach items to the survey.</li>
+                  <li>Complete the survey to lock content.</li>
+                </ol>
+              </div>
+              <div class="how-card">
+                <h3>Share with others</h3>
+                <ol>
+                  <li>Create a survey instance for a user.</li>
+                  <li>Use GET /api/survey-instances/{instanceId}.</li>
+                  <li>Share the instanceId and item instance IDs.</li>
+                  <li>Participants answer each item instance.</li>
+                </ol>
+              </div>
+              <div class="how-card">
+                <h3>Where to find IDs</h3>
+                <ul>
+                  <li>Every create response includes the resource id.</li>
+                  <li>Survey, item, and instance IDs are listed in the left console lists.</li>
+                  <li>Click an entry to copy (coming next) or paste manually for now.</li>
+                </ul>
+              </div>
+              <div class="how-card">
+                <h3>Export an instance</h3>
+                <p class="muted">
+                  To export a survey instance, call:
+                </p>
+                <pre>GET /api/survey-instances/{instanceId}</pre>
+                <p class="muted">
+                  Save the JSON response and share it with other teams or systems.
+                  It includes the survey items, instance state, and answer progress.
+                </p>
+              </div>
+              <div class="how-card">
+                <h3>CLI examples</h3>
+                <pre>$ curl -X POST /api/survey-items \
+  -H "Content-Type: application/json" \
+  -d '{"questionStem":"Capital?","possibleAnswers":["Paris","London"],"correctAnswer":0}'
+
+$ curl -X POST /api/surveys \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Geo Quiz"}'
+
+$ curl -X PUT /api/surveys/{surveyId}/items/{itemId}
+$ curl -X PUT /api/surveys/{surveyId}/complete
+$ curl -X POST /api/survey-instances \
+  -H "Content-Type: application/json" \
+  -d '{"surveyId":"{surveyId}","userName":"Ada"}'
+$ curl -X PUT /api/survey-instances/{instanceId}/items/{itemInstanceId}/answer \
+  -H "Content-Type: application/json" \
+  -d '{"answerChoice":0}'
+$ curl /api/stats</pre>
+              </div>
+              <div class="how-card">
+                <h3>Tips for new users</h3>
+                <ul>
+                  <li>Use the Console tab to run each step without leaving the UI.</li>
+                  <li>All IDs are returned in API responses. Copy them into the next step.</li>
+                  <li>Use the API Base URL field when pointing to a deployed backend.</li>
+                  <li>Swagger UI provides full request/response schemas.</li>
+                </ul>
+              </div>
+              <div class="how-card">
+                <h3>Planned admin/student mode</h3>
+                <p class="muted">
+                  Phase 2 will add teacher sessions, join links, and student enrollment so
+                  participants cannot see authoring data or correct answers.
+                </p>
+                <ul>
+                  <li>Teacher creates a session + join code</li>
+                  <li>Students enroll with name + password</li>
+                  <li>Teacher views participation and scores</li>
+                </ul>
+              </div>
+              <div class="how-card">
+                <h3>Suggested demo flow</h3>
+                <ol>
+                  <li>Create 3 items.</li>
+                  <li>Create a survey and attach all 3 items.</li>
+                  <li>Complete the survey.</li>
+                  <li>Create 2 instances for 2 users.</li>
+                  <li>Answer items and review stats.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="endpoints">
+            <div class="endpoint-grid">
+              <div class="endpoint-card">
+                <h4>Survey Catalog</h4>
+                <code>POST /survey-items</code>
+                <code>GET /survey-items</code>
+                <code>GET /survey-items/{itemId}</code>
+              </div>
+              <div class="endpoint-card">
+                <h4>Survey Delivery</h4>
+                <code>POST /surveys</code>
+                <code>PUT /surveys/{surveyId}/items/{itemId}</code>
+                <code>PUT /surveys/{surveyId}/complete</code>
+                <code>DELETE /surveys/{surveyId}</code>
+                <code>POST /survey-instances</code>
+              </div>
+              <div class="endpoint-card">
+                <h4>Survey Insights</h4>
+                <code>GET /stats</code>
+                <code>GET /surveys</code>
+                <code>GET /surveys/{surveyId}</code>
+                <code>GET /surveys/{surveyId}/instances</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="services">
+            <div class="services-grid">
+              <article class="service-card">
+                <h3>Survey Catalog</h3>
+                <p>Create reusable question banks with validation and immutability.</p>
+                <ul>
+                  <li>Immutable survey items</li>
+                  <li>Fast authoring workflows</li>
+                  <li>Centralized item library</li>
+                </ul>
+              </article>
+              <article class="service-card">
+                <h3>Survey Delivery</h3>
+                <p>Compose surveys, launch instances, and track progress.</p>
+                <ul>
+                  <li>Stateful lifecycle (created, completed, deleted)</li>
+                  <li>Instance progress tracking</li>
+                  <li>Soft delete safeguards</li>
+                </ul>
+              </article>
+              <article class="service-card">
+                <h3>Survey Insights</h3>
+                <p>Surface system health and usage insights.</p>
+                <ul>
+                  <li>Inventory counts</li>
+                  <li>State breakdowns</li>
+                  <li>Dashboard-ready stats</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>survey-stream :: terminal-ui</span>
+        <span class="muted">Kubuntu-inspired console theme</span>
+      </footer>
+    </div>
+  </body>
+</html>

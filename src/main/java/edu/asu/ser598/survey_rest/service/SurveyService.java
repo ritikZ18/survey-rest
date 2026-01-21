@@ -4,7 +4,9 @@ package edu.asu.ser598.survey_rest.service;
 import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import edu.asu.ser598.survey_rest.dto.SurveyInstanceResponse;
 import edu.asu.ser598.survey_rest.dto.SurveyInstanceWithItemsResponse;
+import edu.asu.ser598.survey_rest.dto.SurveyStatsResponse;
 import edu.asu.ser598.survey_rest.dto.SurveyWithItemsResponse;
 // import edu.asu.ser598.survey_rest.model.SurveyItem;
 import edu.asu.ser598.survey_rest.model.Survey;
@@ -81,6 +84,7 @@ public class SurveyService {
         addItemToSurvey(survey2.getId(), item1.getId());
         completeSurvey(survey2.getId());
         // Create 1 survey instance
+        createSurveyInstance(survey1.getId(), "TestUser");
 
         
         log.info("Bootstrap data initialized:");
@@ -112,7 +116,7 @@ public class SurveyService {
     }
 
     // API 2 create survey 
-      public Survey createSurvey(String name) {
+    public Survey createSurvey(String name) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Survey name cannot be empty");
         }
@@ -120,6 +124,15 @@ public class SurveyService {
         Survey survey = new Survey(name);
         repository.saveSurvey(survey);
         return survey;
+    }
+
+    public List<SurveyItem> getAllSurveyItems() {
+        return repository.getAllSurveyItems();
+    }
+
+    public SurveyItem getSurveyItem(String itemId) {
+        return repository.getSurveyItem(itemId)
+            .orElseThrow(() -> new RuntimeException("Survey item not found: " + itemId));
     }
 
     // API 3 add item to survey 
@@ -149,6 +162,22 @@ public class SurveyService {
     // API 4 get all surveys 
     public List<Survey> getAllSurveys(){ 
         return repository.getAllSurveys();
+    }
+
+    public List<SurveyItem> getSurveyItemsForSurvey(String surveyId) {
+        Survey survey = repository.getSurvey(surveyId)
+            .orElseThrow(() -> new RuntimeException("Survey not found: " + surveyId));
+
+        return survey.getSurveyItemIds().stream()
+            .map(itemId -> repository.getSurveyItem(itemId)
+                .orElseThrow(() -> new RuntimeException("Survey item not found: " + itemId)))
+            .collect(Collectors.toList());
+    }
+
+    public List<SurveyInstance> getSurveyInstancesBySurvey(String surveyId) {
+        repository.getSurvey(surveyId)
+            .orElseThrow(() -> new RuntimeException("Survey not found: " + surveyId));
+        return repository.getSurveyInstancesBySurvey(surveyId);
     }
 
 
@@ -305,13 +334,36 @@ public class SurveyService {
     public SurveyWithItemsResponse getSurveyWithItems(String surveyId) {
         Survey survey = repository.getSurvey(surveyId)
         .orElseThrow(() -> new RuntimeException("Survey not found: " + surveyId));
-
-    List<SurveyItem> items = survey.getSurveyItemIds().stream()
-        .map(itemId -> repository.getSurveyItem(itemId)
-            .orElseThrow(() -> new RuntimeException("Survey item not found: " + itemId)))
-        .collect(Collectors.toList());
-
+        List<SurveyItem> items = getSurveyItemsForSurvey(surveyId);
         return new SurveyWithItemsResponse(survey, items);
+    }
+
+    public SurveyStatsResponse getSurveyStats() {
+        Map<String, Integer> baseStats = repository.getStatistics();
+        Map<String, Integer> surveyStates = new HashMap<>();
+        for (Survey.State state : Survey.State.values()) {
+            surveyStates.put(state.name(), 0);
+        }
+        for (Survey survey : repository.getAllSurveys()) {
+            surveyStates.put(survey.getState().name(), surveyStates.get(survey.getState().name()) + 1);
+        }
+
+        Map<String, Integer> instanceStates = new HashMap<>();
+        for (SurveyInstance.State state : SurveyInstance.State.values()) {
+            instanceStates.put(state.name(), 0);
+        }
+        for (SurveyInstance instance : repository.getAllSurveyInstances()) {
+            instanceStates.put(instance.getState().name(), instanceStates.get(instance.getState().name()) + 1);
+        }
+
+        return new SurveyStatsResponse(
+            baseStats.getOrDefault("surveyItems", 0),
+            baseStats.getOrDefault("surveys", 0),
+            baseStats.getOrDefault("surveyInstances", 0),
+            baseStats.getOrDefault("surveyItemInstances", 0),
+            surveyStates,
+            instanceStates
+        );
     }
 
     

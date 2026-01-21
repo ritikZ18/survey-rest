@@ -33,7 +33,50 @@ http://localhost:8080/api
 
 ---
 
-### 2. Create Survey
+### 2. Get All Survey Items
+**Endpoint:** `GET /survey-items`  
+**Description:** Retrieves all survey items  
+**Response:** `200 OK`
+```json
+{
+  "items": [
+    {
+      "id": "abc-123",
+      "questionStem": "What is the capital of France?",
+      "possibleAnswers": ["London", "Berlin", "Paris", "Madrid"],
+      "correctAnswer": 2
+    }
+  ],
+  "total": 1,
+  "_links": {
+    "self": "/api/survey-items"
+  }
+}
+```
+
+---
+
+### 3. Get Survey Item
+**Endpoint:** `GET /survey-items/{itemId}`  
+**Description:** Retrieves a specific survey item  
+**Response:** `200 OK`
+```json
+{
+  "id": "abc-123",
+  "questionStem": "What is the capital of France?",
+  "possibleAnswers": ["London", "Berlin", "Paris", "Madrid"],
+  "correctAnswer": 2,
+  "_links": {
+    "self": "/api/survey-items/abc-123"
+  }
+}
+```
+**Error Responses:**
+- `404 Not Found` - Survey item doesn't exist
+
+---
+
+### 4. Create Survey
 **Endpoint:** `POST /surveys`  
 **Description:** Creates a new survey in CREATED state  
 **Request Body:**
@@ -60,7 +103,7 @@ http://localhost:8080/api
 
 ---
 
-### 3. Add Survey Item to Survey
+### 5. Add Survey Item to Survey
 **Endpoint:** `PUT /surveys/{surveyId}/items/{itemId}`  
 **Description:** Adds existing item to survey (survey must be in CREATED state)  
 **Request Body:** None  
@@ -82,7 +125,7 @@ http://localhost:8080/api
 
 ---
 
-### 4. Get All Surveys
+### 6. Get All Surveys
 **Endpoint:** `GET /surveys`  
 **Description:** Retrieves all surveys  
 **Response:** `200 OK`
@@ -105,7 +148,7 @@ http://localhost:8080/api
 
 ---
 
-### 5. Get Survey with Items
+### 7. Get Survey with Items
 **Endpoint:** `GET /surveys/{surveyId}`  
 **Description:** Retrieves specific survey with all its items  
 **Response:** `200 OK`
@@ -133,7 +176,7 @@ http://localhost:8080/api
 
 ---
 
-### 6. Create Survey Instance
+### 8. Create Survey Instance
 **Endpoint:** `POST /survey-instances`  
 **Description:** Creates instance of COMPLETED survey for a user  
 **Request Body:**
@@ -163,7 +206,7 @@ http://localhost:8080/api
 
 ---
 
-### 7. Answer Survey Item
+### 9. Answer Survey Item
 **Endpoint:** `PUT /survey-instances/{instanceId}/items/{itemInstanceId}/answer`  
 **Description:** Submit answer for a survey item instance  
 **Request Body:**
@@ -191,7 +234,7 @@ http://localhost:8080/api
 
 ---
 
-### 8. Get Survey Instances
+### 10. Get Survey Instances
 **Endpoint:** `GET /survey-instances?state={state}`  
 **Description:** Get all instances, optionally filtered by state  
 **Query Parameters:**
@@ -218,7 +261,7 @@ http://localhost:8080/api
 
 ---
 
-### 9. Get Survey Instance with Items
+### 11. Get Survey Instance with Items
 **Endpoint:** `GET /survey-instances/{instanceId}`  
 **Description:** Get specific instance with all item instances  
 **Response:** `200 OK`
@@ -249,7 +292,7 @@ http://localhost:8080/api
 
 ---
 
-### 10. Delete Survey
+### 12. Delete Survey
 **Endpoint:** `DELETE /surveys/{surveyId}`  
 **Description:** Soft delete - marks survey as DELETED  
 **Response:** `200 OK`
@@ -257,6 +300,110 @@ http://localhost:8080/api
 {
   "message": "Survey deleted successfully",
   "surveyId": "survey-456"
+}
+```
+**Error Responses:**
+- `404 Not Found` - Survey doesn't exist
+
+---
+
+### 13. Complete Survey
+**Endpoint:** `PUT /surveys/{surveyId}/complete`  
+**Description:** Marks survey completed so instances can be created  
+**Response:** `200 OK`
+```json
+{
+  "id": "survey-456",
+  "name": "Geography Quiz",
+  "state": "COMPLETED",
+  "surveyItemIds": ["abc-123"],
+  "_links": {
+    "self": "/api/surveys/survey-456",
+    "create-instance": "/api/survey-instances"
+  }
+}
+```
+**Error Responses:**
+- `400 Bad Request` - Survey not in CREATED state
+- `404 Not Found` - Survey doesn't exist
+
+---
+
+### 14. Get Survey Instances by Survey
+**Endpoint:** `GET /surveys/{surveyId}/instances`  
+**Description:** Retrieves survey instances for a specific survey  
+**Response:** `200 OK`
+```json
+{
+  "instances": [
+    {
+      "id": "instance-789",
+      "surveyId": "survey-456",
+      "userName": "John Doe",
+      "state": "IN_PROGRESS"
+    }
+  ],
+  "total": 1,
+  "_links": {
+    "self": "/api/surveys/survey-456/instances",
+    "survey": "/api/surveys/survey-456"
+  }
+}
+```
+**Error Responses:**
+- `404 Not Found` - Survey doesn't exist
+
+---
+
+### 15. Get Survey Stats
+**Endpoint:** `GET /stats`  
+**Description:** Returns inventory counts and state breakdowns  
+**Response:** `200 OK`
+```json
+{
+  "surveyItems": 5,
+  "surveys": 2,
+  "surveyInstances": 1,
+  "surveyItemInstances": 3,
+  "surveyStates": {
+    "CREATED": 0,
+    "COMPLETED": 2,
+    "DELETED": 0
+  },
+  "instanceStates": {
+    "CREATED": 1,
+    "IN_PROGRESS": 0,
+    "COMPLETED": 0
+  },
+  "_links": {
+    "self": "/api/stats",
+    "surveys": "/api/surveys",
+    "survey-items": "/api/survey-items"
+  }
+}
+```
+
+---
+
+### 16. Get Survey Items by Survey
+**Endpoint:** `GET /surveys/{surveyId}/items`  
+**Description:** Retrieves only the items for a specific survey  
+**Response:** `200 OK`
+```json
+{
+  "items": [
+    {
+      "id": "item-1",
+      "questionStem": "What is the capital of France?",
+      "possibleAnswers": ["London", "Berlin", "Paris", "Madrid"],
+      "correctAnswer": 2
+    }
+  ],
+  "total": 1,
+  "_links": {
+    "self": "/api/surveys/survey-456/items",
+    "survey": "/api/surveys/survey-456"
+  }
 }
 ```
 **Error Responses:**

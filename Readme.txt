@@ -31,8 +31,9 @@ HOW to RUN :
    ./gradlew bootRun
 ```
 4. API will be available at: http://localhost:8080/api
+5. UI dashboard will be available at: http://localhost:8080/
 
-5. Quick Smoke Test (pwsh)
+6. Quick Smoke Test (pwsh)
 ---
 Invoke-RestMethod -Uri "http://localhost:8080/api/surveys" -Method GET
 
@@ -63,12 +64,19 @@ Test results: 175/185 passed (94.6%)
 - All error cases handled properly
 - Note: 2 test cases require manual variable setup (documented in collection)
 
+## UI Dashboard
+Open the UI at http://localhost:8080/ to explore live stats, browse surveys/items, and run core flows.
+Use the API Base URL field to point to a deployed environment.
+
+## Deployment
+See `DEPLOYMENT.md` for Docker and IBM Cloud Code Engine steps.
+
 
 ## Technology Stack
-- Spring Boot 2.7.x
+- Spring Boot 3.3.x
 - Spring Web (REST)
-- Spring HATEOAS
-- Java 11
+- Springdoc OpenAPI (Swagger UI)
+- Java 17
 
 
 
