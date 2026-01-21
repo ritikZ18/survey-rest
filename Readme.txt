@@ -1,0 +1,140 @@
+# SER 598 – Lab 6: Survey REST API  
+Author: Ritik Kadu Zambre (rzambre)  
+
+
+REST API model survey system 
+
+## 1. Project Overview
+
+This project implements a RESTful survey management microservice for Lab 6.  
+The API exposes a **4-resource domain model** with explicit state machines and supports:
+
+- Authoring reusable survey questions (survey items)
+- Composing surveys from those items
+- Creating user-specific survey instances
+- Answering questions and tracking instance state
+
+The service follows REST best practices (resource-oriented URLs, correct HTTP verbs, JSON payloads, HATEOAS-style links, and appropriate HTTP status codes).
+
+---
+
+BASE_URL : http://localhost:8080/api
+
+HOW to RUN : 
+1. Navigate to project directory
+2. Build the project:
+```bash
+   ./gradlew build
+```
+3. Run the application:
+```bash
+   ./gradlew bootRun
+```
+4. API will be available at: http://localhost:8080/api
+
+5. Quick Smoke Test (pwsh)
+---
+Invoke-RestMethod -Uri "http://localhost:8080/api/surveys" -Method GET
+
+try {
+    Invoke-RestMethod -Uri "http://localhost:8080/api/surveys/test" -Method POST -Body "{}"
+} catch {
+    Write-Host "Got expected 405 error - API is working correctly!"
+}
+
+---
+
+## Domain Model
+- **Survey Item**: MCSA question (immutable once created)
+- **Survey**: Collection of 0-5 survey items (states: Created, Completed, Deleted)
+- **Survey Instance**: User's attempt at a survey (states: Created, InProgress, Completed)
+- **Survey Item Instance**: User's answer to a survey item (states: NotCompleted, Completed)
+
+## Bootstrap Data
+On startup, the system initializes with:
+- 5 survey items (geography and general knowledge questions)
+- 2 surveys (each containing 3 items, both in COMPLETED state)
+- 1 survey instance (for demonstration)
+
+## Testing
+Import `SurveyAPI.postman_collection.json` into Postman and run the collection. TEST_RESULTS-File_attacched (Survey REST API .postman_test_run.json)
+Test results: 175/185 passed (94.6%)
+- All 10 APIs working correctly
+- All error cases handled properly
+- Note: 2 test cases require manual variable setup (documented in collection)
+
+
+## Technology Stack
+- Spring Boot 2.7.x
+- Spring Web (REST)
+- Spring HATEOAS
+- Java 11
+
+
+
+
+IDEA FOR Lab-6 : 
+
+-> question-template [ SurveyItem ] 
+{ 
+    -> immutable once create'
+    -> can be reused across many surveys
+Fields : 
+    id
+    questionText
+    option
+    correctAnswerIndex
+
+}
+-> item-set [ Survey ]  | max 5 survey, SurveyItem can be resued, once COMPLETED pr DELETED no more chnages
+{ 
+    Fields : 
+        id
+        title
+        description 
+        State : CREATED, COMPLETED, DELETED
+        itemIds
+    States : 
+        CREATED : building phase , we add items Here
+        COMPLETED : no morechnages ot items, which then can be used as survey to create instance
+        DELETED  :cannot create new instance and survey is immutable
+}
+
+
+-> taking-survey-by-user [ SurveryInstance ]
+ { 
+    Fields : 
+        id 
+        surveyId
+        userName 
+        state : CREATED, IN_PROGRESS, COMPLETED
+        itemInstances
+    
+    States : 
+        CREATED :no anser yet 
+        IN_PROGRESS : atleast 1 question answered not all 
+        COMPLETED : all question answered, instance becomes immutable
+ }
+-> user-copy-of-each-question-in-specific-instance [ SurveyItemInstance ]
+{ 
+    Fields : 
+        id 
+        surveyItemId
+        questionText + option [copy from SurveyItem]
+        selectedAnswer
+        isCorrect 
+        state : COMPLETED / NOT_COMPLETED
+
+    --> once parent is SurveryInstance is COMPLETED, no mroe answered can be chnages
+}
+
+==> after this will implement 10 endpoints with HTTP and URL nad Status Code 
+==> Return JSON
+==> creating API documentation 
+==> Here we will be implementing persistance storage (in-mem map or db) and bootstrap initial data ( for testing )
+==> postman collection with error path + working paths
+
+
+
+==> TESTING : 
+ENDPOINT :  http://localhost:8080/api/surveys

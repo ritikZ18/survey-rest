@@ -1,0 +1,878 @@
+{
+  "info": {
+    "name": "Survey REST API ",
+    "description": "Survey Management API, positive and negative testing",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "surveyItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "surveyId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "surveyInstanceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemInstanceId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Positive Case",
+      "item": [
+        {
+          "name": "API 1 : Create Survey Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response has required fields', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('questionStem');",
+                  "    pm.expect(jsonData).to.have.property('possibleAnswers');",
+                  "    pm.expect(jsonData).to.have.property('correctAnswer');",
+                  "    pm.expect(jsonData).to.have.property('_links');",
+                  "    ",
+                  "    // Store ID for later use",
+                  "    pm.collectionVariables.set('surveyItemId', jsonData.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionStem\": \"What is the capital of Japan?\",\n  \"possibleAnswers\": [\"Seoul\", \"Beijing\", \"Tokyo\", \"Bangkok\"],\n  \"correctAnswer\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/survey-items",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-items"]
+            }
+          }
+        },
+        {
+          "name": "API 2: Create Survey",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Survey created with CREATED state', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.state).to.equal('CREATED');",
+                  "    ",
+                  "    // Store ID for later use",
+                  "    pm.collectionVariables.set('surveyId', jsonData.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Survey for API Testing\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/surveys",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys"]
+            }
+          }
+        },
+        {
+          "name": "API 3: Add Item to Survey",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Item added to survey', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.surveyItemIds).to.include(pm.collectionVariables.get('surveyItemId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/{{surveyId}}/items/{{surveyItemId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "{{surveyId}}", "items", "{{surveyItemId}}"]
+            }
+          }
+        },
+        {
+          "name": "Complete Survey (Helper)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Survey state changed to COMPLETED', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.state).to.equal('COMPLETED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/{{surveyId}}/complete",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "{{surveyId}}", "complete"]
+            }
+          }
+        },
+        {
+          "name": "API 4: Get All Surveys",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns array of surveys', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('surveys');",
+                  "    pm.expect(jsonData.surveys).to.be.an('array');",
+                  "    pm.expect(jsonData.total).to.be.at.least(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/surveys",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys"]
+            }
+          }
+        },
+        {
+          "name": "API 5: Get Survey with Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns survey with items', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('items');",
+                  "    pm.expect(jsonData.items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/{{surveyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "{{surveyId}}"]
+            }
+          }
+        },
+        {
+          "name": "API 6: Create Survey Instance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Survey instance created', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.state).to.equal('CREATED');",
+                  "    pm.expect(jsonData.userName).to.equal('TestUser');",
+                  "    ",
+                  "    pm.collectionVariables.set('surveyInstanceId', jsonData.id);",
+                  "    if (jsonData.surveyItemInstanceIds && jsonData.surveyItemInstanceIds.length > 0) {",
+                  "        pm.collectionVariables.set('itemInstanceId', jsonData.surveyItemInstanceIds[0]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"surveyId\": \"{{surveyId}}\",\n  \"userName\": \"TestUser\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-instances"]
+            }
+          }
+        },
+        {
+          "name": "API 7: Answer Survey Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Answer recorded', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.state).to.equal('COMPLETED');",
+                  "    pm.expect(jsonData.answerChoice).to.equal(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answerChoice\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances/{{surveyInstanceId}}/items/{{itemInstanceId}}/answer",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "survey-instances",
+                "{{surveyInstanceId}}",
+                "items",
+                "{{itemInstanceId}}",
+                "answer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 8: Get Survey Instances (All)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns list of instances', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.instances).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-instances"]
+            }
+          }
+        },
+        {
+          "name": "API 8: Get Survey Instances (By State)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns filtered instances', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.instances).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances?state=IN_PROGRESS",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-instances"],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "IN_PROGRESS"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API 9: Get Survey Instance with Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Returns instance with item details', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('items');",
+                  "    pm.expect(jsonData.items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances/{{surveyInstanceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-instances", "{{surveyInstanceId}}"]
+            }
+          }
+        },
+        {
+          "name": "API 10: Delete Survey",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Survey deleted message', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.include('deleted');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/{{surveyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "{{surveyId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Error Cases - 404 Not Found",
+      "item": [
+        {
+          "name": "Get Non-existent Survey",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/non-existent-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "non-existent-id"]
+            }
+          }
+        },
+        {
+          "name": "Add Item to Non-existent Survey",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/non-existent/items/{{surveyItemId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "non-existent", "items", "{{surveyItemId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Non-existent Survey Instance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances/non-existent-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-instances", "non-existent-id"]
+            }
+          }
+        },
+
+        {
+          "name": "Delete Non-existent Survey",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/non-existent-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "non-existent-id"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Error Cases - 400 Bad Request",
+      "item": [
+        {
+          "name": "Create Survey Item - Invalid Correct Answer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionStem\": \"Test Question\",\n  \"possibleAnswers\": [\"A\", \"B\"],\n  \"correctAnswer\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/survey-items",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-items"]
+            }
+          }
+        },
+
+        {
+          "name": "Create Survey - Empty Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/surveys",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys"]
+            }
+          }
+        },
+        {
+          "name": "Get Survey Instances - Invalid State",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances?state=INVALID_STATE",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-instances"],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "INVALID_STATE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Answer Item - Invalid Choice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answerChoice\": -1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances/{{surveyInstanceId}}/items/{{itemInstanceId}}/answer",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "survey-instances",
+                "{{surveyInstanceId}}",
+                "items",
+                "{{itemInstanceId}}",
+                "answer"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ invalid json }"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/surveys",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys"]
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "4. Error Cases - 405 Method Not Allowed",
+      "item": [
+        {
+          "name": "POST to GET-only endpoint",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 405', function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/surveys/{{surveyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "{{surveyId}}"]
+            }
+          }
+        },
+
+        {
+          "name": "DELETE on POST-only endpoint",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 405', function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/survey-items",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-items"]
+            }
+          }
+        },
+
+        {
+          "name": "PATCH unsupported method",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 405', function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/{{surveyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["surveys", "{{surveyId}}"]
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "5. Error Cases - State Validation",
+      "item": [
+        {
+          "name": "Create Instance from Non-Completed Survey",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": ["// First create a new survey in CREATED state"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"surveyId\": \"{{newSurveyId}}\",\n  \"userName\": \"TestUser\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/survey-instances",
+              "host": ["{{baseUrl}}"],
+              "path": ["survey-instances"]
+            }
+          }
+        },
+        {
+          "name": "Add Item to Deleted Survey",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/surveys/{{deletedSurveyId}}/items/{{surveyItemId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "surveys",
+                "{{deletedSurveyId}}",
+                "items",
+                "{{surveyItemId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

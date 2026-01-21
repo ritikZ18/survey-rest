@@ -1,0 +1,1354 @@
+{
+	"id": "c211e5a2-b886-4623-b11e-1a75c2309aac",
+	"name": "Survey REST API ",
+	"timestamp": "2025-12-03T04:59:02.035Z",
+	"collection_id": "43098298-4e732074-c449-49f4-a01b-3d341d9d2905",
+	"folder_id": 0,
+	"environment_id": "43098298-62a1b7c3-4e3d-4ded-9762-72bc94636844",
+	"totalPass": 175,
+	"delay": "1",
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2025-12-03T04:58:46.472Z",
+	"totalFail": 10,
+	"results": [
+		{
+			"id": "190bb79c-1135-45e4-b8e9-dd9cf11115b5",
+			"name": "API 1 : Create Survey Item",
+			"url": "http://localhost:8080/api/survey-items",
+			"time": 4,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status code is 201": true,
+				"Response has required fields": true
+			},
+			"testPassFailCounts": {
+				"Status code is 201": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Response has required fields": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				4,
+				5,
+				3,
+				5,
+				4
+			],
+			"allTests": [
+				{
+					"Status code is 201": true,
+					"Response has required fields": true
+				},
+				{
+					"Status code is 201": true,
+					"Response has required fields": true
+				},
+				{
+					"Status code is 201": true,
+					"Response has required fields": true
+				},
+				{
+					"Status code is 201": true,
+					"Response has required fields": true
+				},
+				{
+					"Status code is 201": true,
+					"Response has required fields": true
+				}
+			]
+		},
+		{
+			"id": "a3f34588-593f-4791-adb9-d1e0fbe57743",
+			"name": "API 2: Create Survey",
+			"url": "http://localhost:8080/api/surveys",
+			"time": 5,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status code is 201": true,
+				"Survey created with CREATED state": true
+			},
+			"testPassFailCounts": {
+				"Status code is 201": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Survey created with CREATED state": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				4,
+				5,
+				4,
+				5
+			],
+			"allTests": [
+				{
+					"Status code is 201": true,
+					"Survey created with CREATED state": true
+				},
+				{
+					"Status code is 201": true,
+					"Survey created with CREATED state": true
+				},
+				{
+					"Status code is 201": true,
+					"Survey created with CREATED state": true
+				},
+				{
+					"Status code is 201": true,
+					"Survey created with CREATED state": true
+				},
+				{
+					"Status code is 201": true,
+					"Survey created with CREATED state": true
+				}
+			]
+		},
+		{
+			"id": "f9e23aa2-1bb2-4435-8c16-0ed15b8f93ee",
+			"name": "API 3: Add Item to Survey",
+			"url": "http://localhost:8080/api/surveys/287aba48-b6f9-40f5-9f6a-58ea6af350ae/items/fe8f9c2a-8a6e-49db-9a9e-1744745e8164",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status code is 200": true,
+				"Item added to survey": true
+			},
+			"testPassFailCounts": {
+				"Status code is 200": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Item added to survey": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				3,
+				4,
+				4,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 200": true,
+					"Item added to survey": true
+				},
+				{
+					"Status code is 200": true,
+					"Item added to survey": true
+				},
+				{
+					"Status code is 200": true,
+					"Item added to survey": true
+				},
+				{
+					"Status code is 200": true,
+					"Item added to survey": true
+				},
+				{
+					"Status code is 200": true,
+					"Item added to survey": true
+				}
+			]
+		},
+		{
+			"id": "7b593d2a-c51d-4399-80f1-4e91deb13765",
+			"name": "Complete Survey (Helper)",
+			"url": "http://localhost:8080/api/surveys/287aba48-b6f9-40f5-9f6a-58ea6af350ae/complete",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Survey state changed to COMPLETED": true
+			},
+			"testPassFailCounts": {
+				"Survey state changed to COMPLETED": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				4,
+				3,
+				4,
+				2,
+				3
+			],
+			"allTests": [
+				{
+					"Survey state changed to COMPLETED": true
+				},
+				{
+					"Survey state changed to COMPLETED": true
+				},
+				{
+					"Survey state changed to COMPLETED": true
+				},
+				{
+					"Survey state changed to COMPLETED": true
+				},
+				{
+					"Survey state changed to COMPLETED": true
+				}
+			]
+		},
+		{
+			"id": "224fcaed-8600-4663-93bb-8ff114854371",
+			"name": "API 4: Get All Surveys",
+			"url": "http://localhost:8080/api/surveys",
+			"time": 4,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status code is 200": true,
+				"Returns array of surveys": true
+			},
+			"testPassFailCounts": {
+				"Status code is 200": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Returns array of surveys": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				3,
+				3,
+				3,
+				4
+			],
+			"allTests": [
+				{
+					"Status code is 200": true,
+					"Returns array of surveys": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns array of surveys": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns array of surveys": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns array of surveys": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns array of surveys": true
+				}
+			]
+		},
+		{
+			"id": "9924f010-ee84-4878-a2bf-d7d5e55a5648",
+			"name": "API 5: Get Survey with Items",
+			"url": "http://localhost:8080/api/surveys/287aba48-b6f9-40f5-9f6a-58ea6af350ae",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status code is 200": true,
+				"Returns survey with items": true
+			},
+			"testPassFailCounts": {
+				"Status code is 200": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Returns survey with items": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				3,
+				4,
+				4,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 200": true,
+					"Returns survey with items": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns survey with items": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns survey with items": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns survey with items": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns survey with items": true
+				}
+			]
+		},
+		{
+			"id": "d2efed03-23a6-4397-8f20-6b71b06f65fb",
+			"name": "API 6: Create Survey Instance",
+			"url": "http://localhost:8080/api/survey-instances",
+			"time": 3,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status code is 201": true,
+				"Survey instance created": true
+			},
+			"testPassFailCounts": {
+				"Status code is 201": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Survey instance created": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				4,
+				4,
+				3,
+				3,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 201": true,
+					"Survey instance created": true
+				},
+				{
+					"Status code is 201": true,
+					"Survey instance created": true
+				},
+				{
+					"Status code is 201": true,
+					"Survey instance created": true
+				},
+				{
+					"Status code is 201": true,
+					"Survey instance created": true
+				},
+				{
+					"Status code is 201": true,
+					"Survey instance created": true
+				}
+			]
+		},
+		{
+			"id": "2e571e1a-d71a-48c2-8422-22cf2eb05a1e",
+			"name": "API 7: Answer Survey Item",
+			"url": "http://localhost:8080/api/survey-instances/823ed54c-5e67-4c57-a735-f7fd7e2bca99/items/f381d8fb-c6a9-4b7d-b065-7b6041b7e01a/answer",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status code is 200": true,
+				"Answer recorded": true
+			},
+			"testPassFailCounts": {
+				"Status code is 200": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Answer recorded": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				4,
+				3,
+				3,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 200": true,
+					"Answer recorded": true
+				},
+				{
+					"Status code is 200": true,
+					"Answer recorded": true
+				},
+				{
+					"Status code is 200": true,
+					"Answer recorded": true
+				},
+				{
+					"Status code is 200": true,
+					"Answer recorded": true
+				},
+				{
+					"Status code is 200": true,
+					"Answer recorded": true
+				}
+			]
+		},
+		{
+			"id": "282b1ddd-c577-45e7-a347-4bb4173d3416",
+			"name": "API 8: Get Survey Instances (All)",
+			"url": "http://localhost:8080/api/survey-instances",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status code is 200": true,
+				"Returns list of instances": true
+			},
+			"testPassFailCounts": {
+				"Status code is 200": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Returns list of instances": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				5,
+				4,
+				2,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 200": true,
+					"Returns list of instances": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns list of instances": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns list of instances": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns list of instances": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns list of instances": true
+				}
+			]
+		},
+		{
+			"id": "95177a2a-0ebf-42a4-aa59-e930026aaa88",
+			"name": "API 8: Get Survey Instances (By State)",
+			"url": "http://localhost:8080/api/survey-instances?state=IN_PROGRESS",
+			"time": 4,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status code is 200": true,
+				"Returns filtered instances": true
+			},
+			"testPassFailCounts": {
+				"Status code is 200": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Returns filtered instances": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				2,
+				4,
+				3,
+				3,
+				4
+			],
+			"allTests": [
+				{
+					"Status code is 200": true,
+					"Returns filtered instances": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns filtered instances": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns filtered instances": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns filtered instances": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns filtered instances": true
+				}
+			]
+		},
+		{
+			"id": "31d2b38a-6667-4371-9271-77afbec7edcb",
+			"name": "API 9: Get Survey Instance with Items",
+			"url": "http://localhost:8080/api/survey-instances/823ed54c-5e67-4c57-a735-f7fd7e2bca99",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status code is 200": true,
+				"Returns instance with item details": true
+			},
+			"testPassFailCounts": {
+				"Status code is 200": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Returns instance with item details": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				5,
+				3,
+				5,
+				3,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 200": true,
+					"Returns instance with item details": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns instance with item details": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns instance with item details": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns instance with item details": true
+				},
+				{
+					"Status code is 200": true,
+					"Returns instance with item details": true
+				}
+			]
+		},
+		{
+			"id": "1a96433c-44a0-4af3-bd25-66034dc4ec28",
+			"name": "API 10: Delete Survey",
+			"url": "http://localhost:8080/api/surveys/287aba48-b6f9-40f5-9f6a-58ea6af350ae",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status code is 200": true,
+				"Survey deleted message": true
+			},
+			"testPassFailCounts": {
+				"Status code is 200": {
+					"pass": 5,
+					"fail": 0
+				},
+				"Survey deleted message": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				3,
+				2,
+				3,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 200": true,
+					"Survey deleted message": true
+				},
+				{
+					"Status code is 200": true,
+					"Survey deleted message": true
+				},
+				{
+					"Status code is 200": true,
+					"Survey deleted message": true
+				},
+				{
+					"Status code is 200": true,
+					"Survey deleted message": true
+				},
+				{
+					"Status code is 200": true,
+					"Survey deleted message": true
+				}
+			]
+		},
+		{
+			"id": "70ffc736-87df-4e09-8851-7d07ef778ee3",
+			"name": "Get Non-existent Survey",
+			"url": "http://localhost:8080/api/surveys/non-existent-id",
+			"time": 3,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status code is 404": true
+			},
+			"testPassFailCounts": {
+				"Status code is 404": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				3,
+				3,
+				3,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				}
+			]
+		},
+		{
+			"id": "9e1ab07d-74d8-4c86-87f3-1ad277cdd714",
+			"name": "Add Item to Non-existent Survey",
+			"url": "http://localhost:8080/api/surveys/non-existent/items/fe8f9c2a-8a6e-49db-9a9e-1744745e8164",
+			"time": 3,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status code is 404": true
+			},
+			"testPassFailCounts": {
+				"Status code is 404": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				4,
+				4,
+				3,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				}
+			]
+		},
+		{
+			"id": "c9678c81-ee6c-4224-bb2b-6e11928e3e72",
+			"name": "Get Non-existent Survey Instance",
+			"url": "http://localhost:8080/api/survey-instances/non-existent-id",
+			"time": 3,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status code is 404": true
+			},
+			"testPassFailCounts": {
+				"Status code is 404": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				5,
+				4,
+				5,
+				2,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				}
+			]
+		},
+		{
+			"id": "cc09c334-3508-4aaa-9f6c-b1671ba3b83a",
+			"name": "Delete Non-existent Survey",
+			"url": "http://localhost:8080/api/surveys/non-existent-id",
+			"time": 4,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status code is 404": true
+			},
+			"testPassFailCounts": {
+				"Status code is 404": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				3,
+				3,
+				3,
+				4
+			],
+			"allTests": [
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				},
+				{
+					"Status code is 404": true
+				}
+			]
+		},
+		{
+			"id": "b7e9ed9f-52a4-45c5-9b7d-830378184b8c",
+			"name": "Create Survey Item - Invalid Correct Answer",
+			"url": "http://localhost:8080/api/survey-items",
+			"time": 4,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status code is 400": true
+			},
+			"testPassFailCounts": {
+				"Status code is 400": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				3,
+				4,
+				2,
+				4
+			],
+			"allTests": [
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				}
+			]
+		},
+		{
+			"id": "29bfc4cd-b0d9-4693-bced-631ab9a7fbe8",
+			"name": "Create Survey - Empty Name",
+			"url": "http://localhost:8080/api/surveys",
+			"time": 5,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status code is 400": true
+			},
+			"testPassFailCounts": {
+				"Status code is 400": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				4,
+				3,
+				4,
+				4,
+				5
+			],
+			"allTests": [
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				}
+			]
+		},
+		{
+			"id": "0e77f53c-147e-49c8-b6e2-11687c1d8d6b",
+			"name": "Get Survey Instances - Invalid State",
+			"url": "http://localhost:8080/api/survey-instances?state=INVALID_STATE",
+			"time": 3,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status code is 400": true
+			},
+			"testPassFailCounts": {
+				"Status code is 400": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				3,
+				3,
+				4,
+				5,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				}
+			]
+		},
+		{
+			"id": "e344d4a6-3a68-4b99-91bf-c768be30c0ad",
+			"name": "Answer Item - Invalid Choice",
+			"url": "http://localhost:8080/api/survey-instances/823ed54c-5e67-4c57-a735-f7fd7e2bca99/items/f381d8fb-c6a9-4b7d-b065-7b6041b7e01a/answer",
+			"time": 5,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status code is 400": true
+			},
+			"testPassFailCounts": {
+				"Status code is 400": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				4,
+				3,
+				4,
+				4,
+				5
+			],
+			"allTests": [
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				}
+			]
+		},
+		{
+			"id": "c654558a-58e3-4670-9281-480467f84d72",
+			"name": "Malformed JSON",
+			"url": "http://localhost:8080/api/surveys",
+			"time": 5,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status code is 400": true
+			},
+			"testPassFailCounts": {
+				"Status code is 400": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				8,
+				5,
+				5,
+				6,
+				5
+			],
+			"allTests": [
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				},
+				{
+					"Status code is 400": true
+				}
+			]
+		},
+		{
+			"id": "55b64ff6-c087-45be-bc1b-bc826f774bca",
+			"name": "POST to GET-only endpoint",
+			"url": "http://localhost:8080/api/surveys/287aba48-b6f9-40f5-9f6a-58ea6af350ae",
+			"time": 9,
+			"responseCode": {
+				"code": 405,
+				"name": "Method Not Allowed"
+			},
+			"tests": {
+				"Status code is 405": true
+			},
+			"testPassFailCounts": {
+				"Status code is 405": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				7,
+				5,
+				4,
+				7,
+				9
+			],
+			"allTests": [
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				}
+			]
+		},
+		{
+			"id": "8c4427ca-9450-4044-bd63-b4cebb86b600",
+			"name": "DELETE on POST-only endpoint",
+			"url": "http://localhost:8080/api/survey-items",
+			"time": 4,
+			"responseCode": {
+				"code": 405,
+				"name": "Method Not Allowed"
+			},
+			"tests": {
+				"Status code is 405": true
+			},
+			"testPassFailCounts": {
+				"Status code is 405": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				6,
+				4,
+				5,
+				6,
+				4
+			],
+			"allTests": [
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				}
+			]
+		},
+		{
+			"id": "6bdcffd3-980d-4dce-995b-0b0deaed8010",
+			"name": "PATCH unsupported method",
+			"url": "http://localhost:8080/api/surveys/287aba48-b6f9-40f5-9f6a-58ea6af350ae",
+			"time": 6,
+			"responseCode": {
+				"code": 405,
+				"name": "Method Not Allowed"
+			},
+			"tests": {
+				"Status code is 405": true
+			},
+			"testPassFailCounts": {
+				"Status code is 405": {
+					"pass": 5,
+					"fail": 0
+				}
+			},
+			"times": [
+				5,
+				7,
+				4,
+				5,
+				6
+			],
+			"allTests": [
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				},
+				{
+					"Status code is 405": true
+				}
+			]
+		},
+		{
+			"id": "26873890-6355-47b9-bbe9-3afa59ef4e13",
+			"name": "Create Instance from Non-Completed Survey",
+			"url": "http://localhost:8080/api/survey-instances",
+			"time": 3,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status code is 400": false
+			},
+			"testPassFailCounts": {
+				"Status code is 400": {
+					"pass": 0,
+					"fail": 5
+				}
+			},
+			"times": [
+				3,
+				3,
+				3,
+				3,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 400": false
+				},
+				{
+					"Status code is 400": false
+				},
+				{
+					"Status code is 400": false
+				},
+				{
+					"Status code is 400": false
+				},
+				{
+					"Status code is 400": false
+				}
+			]
+		},
+		{
+			"id": "528b4ca9-3ae3-4342-a478-70939c3579fb",
+			"name": "Add Item to Deleted Survey",
+			"url": "http://localhost:8080/api/surveys/{{deletedSurveyId}}/items/fe8f9c2a-8a6e-49db-9a9e-1744745e8164",
+			"time": 3,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status code is 400": false
+			},
+			"testPassFailCounts": {
+				"Status code is 400": {
+					"pass": 0,
+					"fail": 5
+				}
+			},
+			"times": [
+				3,
+				3,
+				3,
+				4,
+				3
+			],
+			"allTests": [
+				{
+					"Status code is 400": false
+				},
+				{
+					"Status code is 400": false
+				},
+				{
+					"Status code is 400": false
+				},
+				{
+					"Status code is 400": false
+				},
+				{
+					"Status code is 400": false
+				}
+			]
+		}
+	],
+	"count": 5,
+	"totalTime": 492,
+	"collection": {
+		"requests": [
+			{
+				"id": "190bb79c-1135-45e4-b8e9-dd9cf11115b5",
+				"method": "POST"
+			},
+			{
+				"id": "a3f34588-593f-4791-adb9-d1e0fbe57743",
+				"method": "POST"
+			},
+			{
+				"id": "f9e23aa2-1bb2-4435-8c16-0ed15b8f93ee",
+				"method": "PUT"
+			},
+			{
+				"id": "7b593d2a-c51d-4399-80f1-4e91deb13765",
+				"method": "PUT"
+			},
+			{
+				"id": "224fcaed-8600-4663-93bb-8ff114854371",
+				"method": "GET"
+			},
+			{
+				"id": "9924f010-ee84-4878-a2bf-d7d5e55a5648",
+				"method": "GET"
+			},
+			{
+				"id": "d2efed03-23a6-4397-8f20-6b71b06f65fb",
+				"method": "POST"
+			},
+			{
+				"id": "2e571e1a-d71a-48c2-8422-22cf2eb05a1e",
+				"method": "PUT"
+			},
+			{
+				"id": "282b1ddd-c577-45e7-a347-4bb4173d3416",
+				"method": "GET"
+			},
+			{
+				"id": "95177a2a-0ebf-42a4-aa59-e930026aaa88",
+				"method": "GET"
+			},
+			{
+				"id": "31d2b38a-6667-4371-9271-77afbec7edcb",
+				"method": "GET"
+			},
+			{
+				"id": "1a96433c-44a0-4af3-bd25-66034dc4ec28",
+				"method": "DELETE"
+			},
+			{
+				"id": "70ffc736-87df-4e09-8851-7d07ef778ee3",
+				"method": "GET"
+			},
+			{
+				"id": "9e1ab07d-74d8-4c86-87f3-1ad277cdd714",
+				"method": "PUT"
+			},
+			{
+				"id": "c9678c81-ee6c-4224-bb2b-6e11928e3e72",
+				"method": "GET"
+			},
+			{
+				"id": "cc09c334-3508-4aaa-9f6c-b1671ba3b83a",
+				"method": "DELETE"
+			},
+			{
+				"id": "b7e9ed9f-52a4-45c5-9b7d-830378184b8c",
+				"method": "POST"
+			},
+			{
+				"id": "29bfc4cd-b0d9-4693-bced-631ab9a7fbe8",
+				"method": "POST"
+			},
+			{
+				"id": "0e77f53c-147e-49c8-b6e2-11687c1d8d6b",
+				"method": "GET"
+			},
+			{
+				"id": "e344d4a6-3a68-4b99-91bf-c768be30c0ad",
+				"method": "PUT"
+			},
+			{
+				"id": "c654558a-58e3-4670-9281-480467f84d72",
+				"method": "POST"
+			},
+			{
+				"id": "55b64ff6-c087-45be-bc1b-bc826f774bca",
+				"method": "POST"
+			},
+			{
+				"id": "8c4427ca-9450-4044-bd63-b4cebb86b600",
+				"method": "DELETE"
+			},
+			{
+				"id": "6bdcffd3-980d-4dce-995b-0b0deaed8010",
+				"method": "PATCH"
+			},
+			{
+				"id": "26873890-6355-47b9-bbe9-3afa59ef4e13",
+				"method": "POST"
+			},
+			{
+				"id": "528b4ca9-3ae3-4342-a478-70939c3579fb",
+				"method": "PUT"
+			}
+		]
+	}
+}
