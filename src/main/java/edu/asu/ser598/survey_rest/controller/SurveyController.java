@@ -25,50 +25,6 @@ public class SurveyController {
     @Autowired
     private SurveyService surveyService; 
 
-    // API 1 : creating survey item 
-    @Operation(summary = "Create new survey item", 
-               description = "Creates MCSA question with stem, possible answers, and correct answer")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "201", description = "Survey item created successfully",
-                    content = @Content(mediaType = "application/json", 
-                    schema = @Schema(implementation = SurveyItem.class))),
-        @ApiResponse(responseCode = "400", description = "Invalid input data"),
-        @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-
-////    to fetch api
-//    @RestController
-//    @RequestMapping("/api")
-//    public class ApiRootController{
-//
-//        @GetMapping
-//        public Map<String, String> root(){
-//            return Map.of(
-//                    "message", "Survey API is running ✅",
-//                    "docs", "/swagger-ui.html",
-//                    "base", "/api"
-//            );
-//        }
-//    }
-
-    @PostMapping("/survey-items")
-    public ResponseEntity<SurveyItemResponse> createSurveyItem(@RequestBody CreateSurveyItemRequest request) {
-        try {
-            SurveyItem item = surveyService.createSurveyItem(
-                request.getQuestionStem(),
-                request.getPossibleAnswers(),
-                request.getCorrectAnswer()
-            );
-            
-            SurveyItemResponse response = new SurveyItemResponse(item);
-            response.addLink("self", "/api/survey-items/" + item.getId());
-            
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
-    }
-
     // API 2 : create survey 
      @Operation(summary = "Create new survey", 
                description = "Creates new survey with name")
@@ -149,8 +105,54 @@ public class SurveyController {
         try {
             SurveyWithItemsResponse response = surveyService.getSurveyWithItems(surveyId);
             response.addLink("self", "/api/surveys/" + surveyId);
-            response.addLink("instances", "/api/survey-instances?surveyId=" + surveyId);
+            response.addLink("instances", "/api/surveys/" + surveyId + "/instances");
             
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().contains("not found")) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @Operation(summary = "Get survey items by survey",
+               description = "Retrieves survey items for a specific survey")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Survey items retrieved"),
+        @ApiResponse(responseCode = "404", description = "Survey not found")
+    })
+    @GetMapping("/surveys/{surveyId}/items")
+    public ResponseEntity<SurveyItemsListResponse> getSurveyItemsForSurvey(
+            @PathVariable String surveyId) {
+        try {
+            List<SurveyItem> items = surveyService.getSurveyItemsForSurvey(surveyId);
+            SurveyItemsListResponse response = new SurveyItemsListResponse(items);
+            response.addLink("self", "/api/surveys/" + surveyId + "/items");
+            response.addLink("survey", "/api/surveys/" + surveyId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            if (e.getMessage().contains("not found")) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @Operation(summary = "Get survey instances by survey",
+               description = "Retrieves survey instances for a specific survey")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Survey instances retrieved"),
+        @ApiResponse(responseCode = "404", description = "Survey not found")
+    })
+    @GetMapping("/surveys/{surveyId}/instances")
+    public ResponseEntity<SurveyInstancesListResponse> getSurveyInstancesBySurvey(
+            @PathVariable String surveyId) {
+        try {
+            List<SurveyInstance> instances = surveyService.getSurveyInstancesBySurvey(surveyId);
+            SurveyInstancesListResponse response = new SurveyInstancesListResponse(instances);
+            response.addLink("self", "/api/surveys/" + surveyId + "/instances");
+            response.addLink("survey", "/api/surveys/" + surveyId);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             if (e.getMessage().contains("not found")) {
