@@ -128,6 +128,7 @@
         <div class="window-tabs">
           <button class="tab-btn active" data-tab="console">Console</button>
           <button class="tab-btn" data-tab="how">How to use</button>
+          <button class="tab-btn" data-tab="v2">V2 Portal</button>
           <button class="tab-btn" data-tab="endpoints">Endpoints</button>
           <button class="tab-btn" data-tab="services">Services</button>
         </div>
@@ -215,6 +216,13 @@
                   <input id="answer-choice" type="number" min="0" step="1" required />
                   <button class="btn" type="submit">Submit Answer</button>
                 </form>
+
+                <form id="form-export-instance" class="form-block">
+                  <h4>Export Survey Instance</h4>
+                  <label class="label" for="export-instance-id">Instance ID</label>
+                  <input id="export-instance-id" type="text" placeholder="Instance id" required />
+                  <button class="btn" type="submit">Download JSON</button>
+                </form>
               </div>
             </div>
 
@@ -252,7 +260,7 @@
                 <ul>
                   <li>Every create response includes the resource id.</li>
                   <li>Survey, item, and instance IDs are listed in the left console lists.</li>
-                  <li>Click an entry to copy (coming next) or paste manually for now.</li>
+                  <li>Use the Copy ID button beside each entry to copy quickly.</li>
                 </ul>
               </div>
               <div class="how-card">
@@ -296,13 +304,13 @@ $ curl /api/stats</pre>
                 </ul>
               </div>
               <div class="how-card">
-                <h3>Planned admin/student mode</h3>
+                <h3>Admin/Student mode (V2)</h3>
                 <p class="muted">
-                  Phase 2 will add teacher sessions, join links, and student enrollment so
-                  participants cannot see authoring data or correct answers.
+                  Use the V2 Portal tab for teacher sessions, join links, and student enrollment.
+                  Students never see correct answers or authoring data.
                 </p>
                 <ul>
-                  <li>Teacher creates a session + join code</li>
+                  <li>Teacher creates a session + join code/password</li>
                   <li>Students enroll with name + password</li>
                   <li>Teacher views participation and scores</li>
                 </ul>
@@ -316,6 +324,135 @@ $ curl /api/stats</pre>
                   <li>Create 2 instances for 2 users.</li>
                   <li>Answer items and review stats.</li>
                 </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="v2">
+            <div class="v2-grid">
+              <div class="console-card span-2">
+                <h3>V2 API Base</h3>
+                <label class="label" for="v2-base">Base URL</label>
+                <input id="v2-base" type="text" value="/api/v2" />
+                <p class="muted">Use the full URL when your V2 API is hosted separately. V2 requires SPRING_PROFILES_ACTIVE=v2.</p>
+              </div>
+              <div class="console-card">
+                <h3>Teacher (Admin)</h3>
+                <form id="form-v2-register" class="form-block">
+                  <h4>Register</h4>
+                  <label class="label" for="v2-register-name">Name</label>
+                  <input id="v2-register-name" type="text" placeholder="Teacher name" required />
+                  <label class="label" for="v2-register-email">Email</label>
+                  <input id="v2-register-email" type="email" placeholder="name@school.edu" required />
+                  <label class="label" for="v2-register-password">Password</label>
+                  <input id="v2-register-password" type="password" placeholder="Password" required />
+                  <button class="btn" type="submit">Register</button>
+                </form>
+
+                <form id="form-v2-login" class="form-block">
+                  <h4>Login</h4>
+                  <label class="label" for="v2-login-email">Email</label>
+                  <input id="v2-login-email" type="email" placeholder="name@school.edu" required />
+                  <label class="label" for="v2-login-password">Password</label>
+                  <input id="v2-login-password" type="password" placeholder="Password" required />
+                  <button class="btn" type="submit">Login</button>
+                </form>
+
+                <div class="token-block">
+                  <span class="label">Teacher JWT</span>
+                  <code id="v2-teacher-token" class="token">not set</code>
+                  <button id="copy-teacher-token" class="btn small" type="button">Copy</button>
+                </div>
+              </div>
+
+              <div class="console-card">
+                <h3>Survey Authoring</h3>
+                <form id="form-v2-create-survey" class="form-block">
+                  <h4>Create Survey</h4>
+                  <label class="label" for="v2-survey-title">Title</label>
+                  <input id="v2-survey-title" type="text" placeholder="Survey title" required />
+                  <label class="label" for="v2-survey-description">Description</label>
+                  <input id="v2-survey-description" type="text" placeholder="Optional description" />
+                  <button class="btn" type="submit">Create Survey</button>
+                </form>
+
+                <form id="form-v2-add-question" class="form-block">
+                  <h4>Add Question</h4>
+                  <label class="label" for="v2-question-survey-id">Survey ID</label>
+                  <input id="v2-question-survey-id" type="text" placeholder="Survey id" required />
+                  <label class="label" for="v2-question-stem">Question</label>
+                  <input id="v2-question-stem" type="text" placeholder="Question stem" required />
+                  <label class="label" for="v2-question-answers">Answers (comma separated)</label>
+                  <input id="v2-question-answers" type="text" placeholder="A, B, C, D" required />
+                  <label class="label" for="v2-question-correct">Correct Index</label>
+                  <input id="v2-question-correct" type="number" min="0" step="1" required />
+                  <button class="btn" type="submit">Add Question</button>
+                </form>
+              </div>
+
+              <div class="console-card">
+                <h3>Sessions</h3>
+                <form id="form-v2-create-session" class="form-block">
+                  <h4>Create Session</h4>
+                  <label class="label" for="v2-session-survey-id">Survey ID</label>
+                  <input id="v2-session-survey-id" type="text" placeholder="Survey id" required />
+                  <label class="label" for="v2-session-password">Join Password</label>
+                  <input id="v2-session-password" type="password" placeholder="Password for students" required />
+                  <button class="btn" type="submit">Create Session</button>
+                </form>
+
+                <div class="token-block">
+                  <span class="label">Join Code</span>
+                  <code id="v2-session-join-code" class="token">not set</code>
+                  <button id="copy-join-code" class="btn small" type="button">Copy</button>
+                </div>
+                <div class="token-block">
+                  <span class="label">Join Link</span>
+                  <code id="v2-session-join-link" class="token">not set</code>
+                  <button id="copy-join-link" class="btn small" type="button">Copy</button>
+                </div>
+
+                <form id="form-v2-participants" class="form-block">
+                  <h4>Check Participants</h4>
+                  <label class="label" for="v2-session-id">Session ID</label>
+                  <input id="v2-session-id" type="text" placeholder="Session id" required />
+                  <button class="btn" type="submit">Load Participants</button>
+                </form>
+                <div id="v2-participants-list" class="data-list"></div>
+              </div>
+
+              <div class="console-card">
+                <h3>Student</h3>
+                <form id="form-v2-join" class="form-block">
+                  <h4>Join Session</h4>
+                  <label class="label" for="v2-join-code-input">Join Code</label>
+                  <input id="v2-join-code-input" type="text" placeholder="Join code" required />
+                  <label class="label" for="v2-join-password">Join Password</label>
+                  <input id="v2-join-password" type="password" placeholder="Password" required />
+                  <label class="label" for="v2-student-name">Student Name</label>
+                  <input id="v2-student-name" type="text" placeholder="Student name" required />
+                  <button class="btn" type="submit">Join</button>
+                </form>
+
+                <div class="token-block">
+                  <span class="label">Student JWT</span>
+                  <code id="v2-student-token" class="token">not set</code>
+                  <button id="copy-student-token" class="btn small" type="button">Copy</button>
+                </div>
+
+                <button id="v2-load-session" class="btn small" type="button">Load Session</button>
+                <div id="v2-student-session" class="data-list"></div>
+
+                <form id="form-v2-answer" class="form-block">
+                  <h4>Answer Question</h4>
+                  <label class="label" for="v2-answer-question-id">Question ID</label>
+                  <input id="v2-answer-question-id" type="text" placeholder="Question id" required />
+                  <label class="label" for="v2-answer-choice">Answer Choice</label>
+                  <input id="v2-answer-choice" type="number" min="0" step="1" required />
+                  <button class="btn" type="submit">Submit Answer</button>
+                </form>
+
+                <button id="v2-export-session" class="btn small" type="button">Export Student Session JSON</button>
               </div>
             </div>
           </div>
@@ -385,5 +522,6 @@ $ curl /api/stats</pre>
         <span class="muted">Kubuntu-inspired console theme</span>
       </footer>
     </div>
+    <div id="toast" class="toast hidden">Copied</div>
   </body>
 </html>

@@ -422,6 +422,17 @@ http://localhost:8080/api
 
 All V2 endpoints are under `/api/v2` and require JWT, except login/register and join.
 
+## Teacher + Student Quickstart
+1. Teacher login: `POST /api/v2/admin/login` → copy `token`.
+2. Create survey: `POST /api/v2/surveys` with `Authorization: Bearer <JWT>`.
+3. Add questions: `POST /api/v2/surveys/{surveyId}/questions`.
+4. Create session: `POST /api/v2/sessions` → share `joinCode` + password.
+5. Student join: `POST /api/v2/sessions/join` → copy student `token`.
+6. Student load: `GET /api/v2/student/session`.
+7. Student answers: `PUT /api/v2/student/answers/{questionId}`.
+
+If “Create Session” fails, it usually means the teacher JWT is missing or invalid.
+
 ## Admin Auth
 
 ### Register Admin

@@ -8,7 +8,15 @@ public class CreateSessionRequestV2 {
         return surveyId;
     }
 
+    public void setSurveyId(String surveyId) {
+        this.surveyId = surveyId;
+    }
+
     public String getJoinPassword() {
         return joinPassword;
+    }
+
+    public void setJoinPassword(String joinPassword) {
+        this.joinPassword = joinPassword;
     }
 }

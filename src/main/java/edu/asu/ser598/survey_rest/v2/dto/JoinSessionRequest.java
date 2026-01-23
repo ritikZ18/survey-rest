@@ -9,11 +9,23 @@ public class JoinSessionRequest {
         return joinCode;
     }
 
+    public void setJoinCode(String joinCode) {
+        this.joinCode = joinCode;
+    }
+
     public String getPassword() {
         return password;
     }
 
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     public String getStudentName() {
         return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
     }
 }

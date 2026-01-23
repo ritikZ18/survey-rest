@@ -11,11 +11,23 @@ public class AddQuestionRequestV2 {
         return questionStem;
     }
 
+    public void setQuestionStem(String questionStem) {
+        this.questionStem = questionStem;
+    }
+
     public List<String> getPossibleAnswers() {
         return possibleAnswers;
     }
 
+    public void setPossibleAnswers(List<String> possibleAnswers) {
+        this.possibleAnswers = possibleAnswers;
+    }
+
     public int getCorrectAnswer() {
         return correctAnswer;
+    }
+
+    public void setCorrectAnswer(int correctAnswer) {
+        this.correctAnswer = correctAnswer;
     }
 }

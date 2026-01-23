@@ -24,7 +24,17 @@ const themeMenu = document.getElementById("theme-menu");
 const themeOptions = document.querySelectorAll(".theme-option");
 const uiModeLabel = document.getElementById("ui-mode-label");
 
+const v2TeacherToken = document.getElementById("v2-teacher-token");
+const v2StudentToken = document.getElementById("v2-student-token");
+const v2JoinCode = document.getElementById("v2-session-join-code");
+const v2JoinLink = document.getElementById("v2-session-join-link");
+const v2ParticipantsList = document.getElementById("v2-participants-list");
+const v2StudentSession = document.getElementById("v2-student-session");
+const v2BaseInput = document.getElementById("v2-base");
+const toast = document.getElementById("toast");
+
 let baseUrl = "/api";
+let v2BaseUrl = "/api/v2";
 
 const setActiveTab = (tabName) => {
   tabButtons.forEach((button) => {
@@ -54,11 +64,105 @@ const renderOutput = (payload, statusTextLabel, ok) => {
   const prompt = `surveystream@console:~$ ${label.toLowerCase()}`;
   const json = JSON.stringify(payload, null, 2);
   output.innerHTML = `<span class="prompt-line">${escapeHtml(prompt)}</span>${escapeHtml(json)}`;
+  showToast(ok ? `${label} ✓` : `${label} ✕`);
+};
+
+const copyToClipboard = async (value) => {
+  if (!value) {
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(value);
+    showToast("Copied to clipboard");
+  } catch (error) {
+    const textArea = document.createElement("textarea");
+    textArea.value = value;
+    document.body.appendChild(textArea);
+    textArea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textArea);
+    showToast("Copied to clipboard");
+  }
+};
+
+const downloadJson = (filename, data) => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
+
+const getStoredToken = (key) => {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (error) {
+    return null;
+  }
+};
+
+const setStoredValue = (key, value) => {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch (error) {
+    // ignore storage failures
+  }
+};
+
+const setStoredToken = (key, value) => {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch (error) {
+    // ignore storage failures
+  }
+};
+
+const setTokenDisplay = (element, token) => {
+  if (!element) {
+    return;
+  }
+  element.textContent = token || "not set";
+};
+
+const getV2Origin = () => {
+  if (v2BaseUrl.startsWith("http")) {
+    try {
+      return new URL(v2BaseUrl).origin;
+    } catch (error) {
+      return window.location.origin;
+    }
+  }
+  return window.location.origin;
+};
+
+const showToast = (message) => {
+  if (!toast) {
+    return;
+  }
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+  toast.classList.add("show");
+  window.clearTimeout(showToast.timeoutId);
+  showToast.timeoutId = window.setTimeout(() => {
+    toast.classList.remove("show");
+    toast.classList.add("hidden");
+  }, 1500);
 };
 
 const normalizeBase = (value) => {
   if (!value) {
     return "/api";
+  }
+  return value.replace(/\/+$/, "");
+};
+
+const normalizeV2Base = (value) => {
+  if (!value) {
+    return "/api/v2";
   }
   return value.replace(/\/+$/, "");
 };
@@ -76,14 +180,38 @@ const setOutput = (payload, statusText) => {
 };
 
 const setError = (payload, statusText) => {
-  renderOutput(payload, statusText || "Error", false);
+  const label = statusText || "Error";
+  renderOutput(payload, label, false);
 };
 
 const fetchJson = async (path, options = {}) => {
-  const response = await fetch(toUrl(path), options);
-  const text = await response.text();
-  const data = text ? JSON.parse(text) : {};
-  return { ok: response.ok, status: response.status, data };
+  try {
+    const response = await fetch(toUrl(path), options);
+    const text = await response.text();
+    const data = text ? JSON.parse(text) : {};
+    return { ok: response.ok, status: response.status, data };
+  } catch (error) {
+    return { ok: false, status: 0, data: { error: "Network error" } };
+  }
+};
+
+const fetchV2 = async (path, options = {}, tokenKey) => {
+  const headers = Object.assign({}, options.headers || {});
+  const token = tokenKey ? getStoredToken(tokenKey) : null;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  try {
+    const response = await fetch(`${v2BaseUrl}${path}`, {
+      ...options,
+      headers,
+    });
+    const text = await response.text();
+    const data = text ? JSON.parse(text) : {};
+    return { ok: response.ok, status: response.status, data };
+  } catch (error) {
+    return { ok: false, status: 0, data: { error: "V2 API unreachable. Start server with SPRING_PROFILES_ACTIVE=v2" } };
+  }
 };
 
 const renderList = (container, items, titleKey, subtitleKey) => {
@@ -96,18 +224,27 @@ const renderList = (container, items, titleKey, subtitleKey) => {
     return;
   }
   items.forEach((item) => {
+    const resolvedId = item.id || item.participantId || item.sessionId || item.questionId || item.surveyId;
     const wrapper = document.createElement("div");
     wrapper.className = "data-item";
     const title = document.createElement("strong");
-    title.textContent = item[titleKey] || item.id;
+    title.textContent = item[titleKey] || resolvedId || "item";
     const subtitle = document.createElement("span");
-    subtitle.textContent = `${subtitleKey}: ${item[subtitleKey] || "-"}`;
+    const subtitleValue = typeof subtitleKey === "function" ? subtitleKey(item) : item[subtitleKey];
+    subtitle.textContent = `${typeof subtitleKey === "function" ? "info" : subtitleKey}: ${subtitleValue || "-"}`;
     const idLine = document.createElement("span");
     idLine.className = "data-id";
-    idLine.textContent = `id: ${item.id || "-"}`;
+    idLine.textContent = `id: ${resolvedId || "-"}`;
+    const copyButton = document.createElement("button");
+    copyButton.className = "copy-btn";
+    copyButton.textContent = "Copy ID";
+    copyButton.addEventListener("click", () => {
+      copyToClipboard(resolvedId);
+    });
     wrapper.appendChild(title);
     wrapper.appendChild(subtitle);
     wrapper.appendChild(idLine);
+    wrapper.appendChild(copyButton);
     container.appendChild(wrapper);
   });
 };
@@ -233,6 +370,18 @@ const storedTheme = (() => {
 })();
 
 applyTheme(storedTheme || "kubuntu");
+
+const storedV2Base = getStoredToken("v2BaseUrl");
+if (v2BaseInput) {
+  v2BaseUrl = normalizeV2Base(storedV2Base || v2BaseUrl);
+  v2BaseInput.value = v2BaseUrl;
+  v2BaseInput.addEventListener("change", (event) => {
+    const value = normalizeV2Base(event.target.value.trim());
+    v2BaseUrl = value || "/api/v2";
+    setStoredValue("v2BaseUrl", v2BaseUrl);
+    showToast(`V2 base set to ${v2BaseUrl}`);
+  });
+}
 
 if (themeButton && themeDropdown) {
   themeButton.addEventListener("click", () => {
@@ -377,6 +526,21 @@ document.getElementById("form-answer").addEventListener("submit", async (event) 
   }
 });
 
+const exportInstanceForm = document.getElementById("form-export-instance");
+if (exportInstanceForm) {
+  exportInstanceForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const instanceId = document.getElementById("export-instance-id").value.trim();
+    const result = await fetchJson(`/survey-instances/${instanceId}`);
+    if (result.ok) {
+      setOutput(result.data, "Instance exported");
+      downloadJson(`survey-instance-${instanceId}.json`, result.data);
+    } else {
+      setError(result.data || { error: "Export failed" }, "Export failed");
+    }
+  });
+}
+
 document.getElementById("form-delete-survey").addEventListener("submit", async (event) => {
   event.preventDefault();
   const surveyId = document.getElementById("delete-survey-id").value.trim();
@@ -392,6 +556,271 @@ document.getElementById("form-delete-survey").addEventListener("submit", async (
     setError(result.data || { error: "Delete failed" }, "Delete failed");
   }
 });
+
+const teacherTokenKey = "v2TeacherToken";
+const studentTokenKey = "v2StudentToken";
+
+setTokenDisplay(v2TeacherToken, getStoredToken(teacherTokenKey));
+setTokenDisplay(v2StudentToken, getStoredToken(studentTokenKey));
+
+const copyTeacherTokenBtn = document.getElementById("copy-teacher-token");
+if (copyTeacherTokenBtn) {
+  copyTeacherTokenBtn.addEventListener("click", () => {
+    copyToClipboard(getStoredToken(teacherTokenKey));
+  });
+}
+
+const copyStudentTokenBtn = document.getElementById("copy-student-token");
+if (copyStudentTokenBtn) {
+  copyStudentTokenBtn.addEventListener("click", () => {
+    copyToClipboard(getStoredToken(studentTokenKey));
+  });
+}
+
+const copyJoinCodeBtn = document.getElementById("copy-join-code");
+if (copyJoinCodeBtn) {
+  copyJoinCodeBtn.addEventListener("click", () => {
+    copyToClipboard(v2JoinCode?.textContent);
+  });
+}
+
+const copyJoinLinkBtn = document.getElementById("copy-join-link");
+if (copyJoinLinkBtn) {
+  copyJoinLinkBtn.addEventListener("click", () => {
+    copyToClipboard(v2JoinLink?.textContent);
+  });
+}
+
+const v2RegisterForm = document.getElementById("form-v2-register");
+if (v2RegisterForm) {
+  v2RegisterForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = {
+      name: document.getElementById("v2-register-name").value.trim(),
+      email: document.getElementById("v2-register-email").value.trim(),
+      password: document.getElementById("v2-register-password").value,
+    };
+    const result = await fetchV2("/admin/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (result.ok) {
+      setStoredToken(teacherTokenKey, result.data.token);
+      setTokenDisplay(v2TeacherToken, result.data.token);
+      setOutput(result.data, "Teacher registered");
+    } else {
+      setError(result.data || { error: "Register failed" }, "Register failed");
+    }
+  });
+}
+
+const v2LoginForm = document.getElementById("form-v2-login");
+if (v2LoginForm) {
+  v2LoginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = {
+      email: document.getElementById("v2-login-email").value.trim(),
+      password: document.getElementById("v2-login-password").value,
+    };
+    const result = await fetchV2("/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (result.ok) {
+      setStoredToken(teacherTokenKey, result.data.token);
+      setTokenDisplay(v2TeacherToken, result.data.token);
+      setOutput(result.data, "Teacher logged in");
+    } else {
+      setError(result.data || { error: "Login failed" }, "Login failed");
+    }
+  });
+}
+
+const v2CreateSurveyForm = document.getElementById("form-v2-create-survey");
+if (v2CreateSurveyForm) {
+  v2CreateSurveyForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = {
+      title: document.getElementById("v2-survey-title").value.trim(),
+      description: document.getElementById("v2-survey-description").value.trim(),
+    };
+    const result = await fetchV2("/surveys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }, teacherTokenKey);
+    if (result.ok) {
+      setOutput(result.data, "V2 survey created");
+    } else {
+      setError(result.data || { error: "Create failed" }, "Create failed");
+    }
+  });
+}
+
+const v2AddQuestionForm = document.getElementById("form-v2-add-question");
+if (v2AddQuestionForm) {
+  v2AddQuestionForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const surveyId = document.getElementById("v2-question-survey-id").value.trim();
+    const answers = document.getElementById("v2-question-answers").value
+      .split(",")
+      .map((answer) => answer.trim())
+      .filter((answer) => answer.length > 0);
+    const payload = {
+      questionStem: document.getElementById("v2-question-stem").value.trim(),
+      possibleAnswers: answers,
+      correctAnswer: Number.parseInt(document.getElementById("v2-question-correct").value, 10),
+    };
+    const result = await fetchV2(`/surveys/${surveyId}/questions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }, teacherTokenKey);
+    if (result.ok) {
+      setOutput(result.data, "Question added");
+    } else {
+      setError(result.data || { error: "Add question failed" }, "Add question failed");
+    }
+  });
+}
+
+const v2CreateSessionForm = document.getElementById("form-v2-create-session");
+if (v2CreateSessionForm) {
+  v2CreateSessionForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = {
+      surveyId: document.getElementById("v2-session-survey-id").value.trim(),
+      joinPassword: document.getElementById("v2-session-password").value,
+    };
+    const result = await fetchV2("/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }, teacherTokenKey);
+    if (result.ok) {
+      setOutput(result.data, "Session created");
+      if (v2JoinCode) {
+        v2JoinCode.textContent = result.data.joinCode || "not set";
+      }
+      if (v2JoinLink) {
+        const joinUrl = result.data.joinUrl || "";
+        v2JoinLink.textContent = joinUrl ? `${getV2Origin()}${joinUrl}` : "not set";
+      }
+    } else {
+      setError(result.data || { error: "Session create failed" }, "Session create failed");
+    }
+  });
+}
+
+const v2ParticipantsForm = document.getElementById("form-v2-participants");
+if (v2ParticipantsForm) {
+  v2ParticipantsForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const sessionId = document.getElementById("v2-session-id").value.trim();
+    const result = await fetchV2(`/sessions/${sessionId}/participants`, {}, teacherTokenKey);
+    if (result.ok) {
+      renderList(v2ParticipantsList, result.data, "studentName", (item) =>
+        `score ${item.score}/${item.totalQuestions} | answered ${item.answeredCount}`
+      );
+      setOutput(result.data, "Participants loaded");
+    } else {
+      setError(result.data || { error: "Participants load failed" }, "Participants load failed");
+    }
+  });
+}
+
+const v2JoinForm = document.getElementById("form-v2-join");
+if (v2JoinForm) {
+  v2JoinForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = {
+      joinCode: document.getElementById("v2-join-code-input").value.trim(),
+      password: document.getElementById("v2-join-password").value,
+      studentName: document.getElementById("v2-student-name").value.trim(),
+    };
+    const result = await fetchV2("/sessions/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (result.ok) {
+      setStoredToken(studentTokenKey, result.data.token);
+      setTokenDisplay(v2StudentToken, result.data.token);
+      setOutput(result.data, "Student joined");
+    } else {
+      setError(result.data || { error: "Join failed" }, "Join failed");
+    }
+  });
+}
+
+const v2LoadSessionBtn = document.getElementById("v2-load-session");
+if (v2LoadSessionBtn) {
+  v2LoadSessionBtn.addEventListener("click", async () => {
+    const result = await fetchV2("/student/session", {}, studentTokenKey);
+    if (result.ok) {
+      if (v2StudentSession) {
+        v2StudentSession.innerHTML = "";
+        result.data.questions?.forEach((q) => {
+          const card = document.createElement("div");
+          card.className = "data-item";
+          const title = document.createElement("strong");
+          title.textContent = q.questionStem;
+          const meta = document.createElement("span");
+          meta.textContent = `options: ${q.possibleAnswers.length}`;
+          const idLine = document.createElement("span");
+          idLine.className = "data-id";
+          idLine.textContent = `id: ${q.id}`;
+          const copyButton = document.createElement("button");
+          copyButton.className = "copy-btn";
+          copyButton.textContent = "Copy ID";
+          copyButton.addEventListener("click", () => copyToClipboard(q.id));
+          card.appendChild(title);
+          card.appendChild(meta);
+          card.appendChild(idLine);
+          card.appendChild(copyButton);
+          v2StudentSession.appendChild(card);
+        });
+      }
+      setOutput(result.data, "Student session loaded");
+    } else {
+      setError(result.data || { error: "Load session failed" }, "Load session failed");
+    }
+  });
+}
+
+const v2AnswerForm = document.getElementById("form-v2-answer");
+if (v2AnswerForm) {
+  v2AnswerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const questionId = document.getElementById("v2-answer-question-id").value.trim();
+    const payload = { answerChoice: Number.parseInt(document.getElementById("v2-answer-choice").value, 10) };
+    const result = await fetchV2(`/student/answers/${questionId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }, studentTokenKey);
+    if (result.ok) {
+      setOutput(result.data, "Answer submitted (v2)");
+    } else {
+      setError(result.data || { error: "Answer failed" }, "Answer failed");
+    }
+  });
+}
+
+const v2ExportSessionBtn = document.getElementById("v2-export-session");
+if (v2ExportSessionBtn) {
+  v2ExportSessionBtn.addEventListener("click", async () => {
+    const result = await fetchV2("/student/session", {}, studentTokenKey);
+    if (result.ok) {
+      downloadJson(`student-session-${result.data.participantId || "export"}.json`, result.data);
+      setOutput(result.data, "Student session exported");
+    } else {
+      setError(result.data || { error: "Export failed" }, "Export failed");
+    }
+  });
+}
 
 const defaultTab = document.querySelector(".tab-btn.active")?.dataset.tab || tabButtons[0]?.dataset.tab;
 if (defaultTab) {

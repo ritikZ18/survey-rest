@@ -1,54 +1,70 @@
 @import url("https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap");
 
 :root {
-  --bg: #0a0f1a;
-  --bg-soft: #111828;
-  --panel: #0f1626;
-  --panel-2: #141d31;
-  --border: #22314d;
-  --ink: #e6eef8;
-  --muted: #98a7c1;
-  --accent: #3daee9;
-  --accent-strong: #6cc7ff;
-  --accent-2: #7dd49a;
-  --accent-3: #f5c542;
-  --success: #7dd49a;
-  --warning: #f5c542;
-  --danger: #ff6b6b;
-  --shadow: 0 24px 60px rgba(4, 8, 16, 0.6);
-  --theme-swatch: #3daee9;
+  --bg: #0f1218;
+  --bg-soft: #161b24;
+  --panel: rgba(20, 24, 32, 0.92);
+  --panel-2: rgba(26, 32, 42, 0.92);
+  --border: rgba(120, 130, 150, 0.2);
+  --ink: #e8edf4;
+  --muted: #a0a8b8;
+  --accent: #7aa2c6;
+  --accent-strong: #9db9d9;
+  --accent-2: #9fb9a6;
+  --accent-3: #cbb99b;
+  --success: #9fb9a6;
+  --warning: #cbb99b;
+  --danger: #d8a1a1;
+  --shadow: 0 30px 70px rgba(6, 9, 14, 0.45);
+  --theme-swatch: #7aa2c6;
 }
 
 body[data-theme="ubuntu"] {
-  --accent: #e95420;
-  --accent-strong: #ff8d5c;
-  --accent-2: #6cc7ff;
-  --accent-3: #f5c542;
-  --theme-swatch: #e95420;
+  --bg: #141014;
+  --bg-soft: #1b151b;
+  --panel: rgba(30, 23, 28, 0.92);
+  --panel-2: rgba(37, 29, 35, 0.92);
+  --accent: #c98a6b;
+  --accent-strong: #d8a88e;
+  --accent-2: #a6b3c6;
+  --accent-3: #cbb99b;
+  --theme-swatch: #c98a6b;
 }
 
 body[data-theme="fedora"] {
-  --accent: #51a2da;
-  --accent-strong: #7bc0ff;
-  --accent-2: #7dd49a;
-  --accent-3: #d17ff5;
-  --theme-swatch: #51a2da;
+  --bg: #0f1216;
+  --bg-soft: #151a21;
+  --panel: rgba(22, 28, 36, 0.92);
+  --panel-2: rgba(29, 36, 46, 0.92);
+  --accent: #7ea3c8;
+  --accent-strong: #a2bddd;
+  --accent-2: #a5b9d0;
+  --accent-3: #cbb99b;
+  --theme-swatch: #7ea3c8;
 }
 
 body[data-theme="arch"] {
-  --accent: #1793d1;
-  --accent-strong: #6cc7ff;
-  --accent-2: #7dd49a;
-  --accent-3: #f5c542;
-  --theme-swatch: #1793d1;
+  --bg: #0e1217;
+  --bg-soft: #141a22;
+  --panel: rgba(20, 26, 34, 0.92);
+  --panel-2: rgba(26, 34, 44, 0.92);
+  --accent: #78a4c4;
+  --accent-strong: #9cb8d4;
+  --accent-2: #9fb9a6;
+  --accent-3: #cbb99b;
+  --theme-swatch: #78a4c4;
 }
 
 body[data-theme="mint"] {
-  --accent: #5bbd7a;
-  --accent-strong: #87e1a3;
-  --accent-2: #6cc7ff;
-  --accent-3: #f5c542;
-  --theme-swatch: #5bbd7a;
+  --bg: #101517;
+  --bg-soft: #161c1f;
+  --panel: rgba(22, 30, 32, 0.92);
+  --panel-2: rgba(30, 38, 40, 0.92);
+  --accent: #8eb7a1;
+  --accent-strong: #afcdbd;
+  --accent-2: #a6b3c6;
+  --accent-3: #cbb99b;
+  --theme-swatch: #8eb7a1;
 }
 
 *,
@@ -59,11 +75,10 @@ body[data-theme="mint"] {
 
 body {
   margin: 0;
-  font-family: "Ubuntu", "Segoe UI", sans-serif;
+  font-family: "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Ubuntu", sans-serif;
   font-weight: 400;
-  background: radial-gradient(circle at top, rgba(61, 174, 233, 0.12), transparent 40%),
-    radial-gradient(circle at 20% 20%, rgba(125, 212, 154, 0.1), transparent 45%),
-    radial-gradient(circle at 80% 10%, rgba(245, 197, 66, 0.08), transparent 40%),
+  background: radial-gradient(circle at top, rgba(120, 140, 180, 0.12), transparent 45%),
+    radial-gradient(circle at 20% 20%, rgba(150, 160, 180, 0.08), transparent 50%),
     var(--bg);
   color: var(--ink);
   min-height: 100vh;
@@ -139,6 +154,7 @@ pre {
   box-shadow: var(--shadow);
   margin-bottom: 24px;
   overflow: hidden;
+  backdrop-filter: blur(14px);
 }
 
 .window-header {
@@ -185,7 +201,7 @@ pre {
 .status-pill {
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(61, 174, 233, 0.15);
+  background: rgba(120, 140, 180, 0.2);
   color: var(--accent-strong);
   font-size: 0.75rem;
   display: inline-flex;
@@ -199,17 +215,17 @@ pre {
 }
 
 .status-pill.status-ok {
-  background: rgba(125, 212, 154, 0.15);
+  background: rgba(159, 185, 166, 0.2);
   color: var(--success);
 }
 
 .status-pill.status-bad {
-  background: rgba(255, 107, 107, 0.18);
+  background: rgba(216, 161, 161, 0.2);
   color: var(--danger);
 }
 
 .status-pill.status-warn {
-  background: rgba(245, 197, 66, 0.16);
+  background: rgba(203, 185, 155, 0.2);
   color: var(--warning);
 }
 
@@ -263,6 +279,10 @@ h1 {
 
 .theme-dropdown {
   position: relative;
+}
+
+.theme-button .swatch {
+  background: var(--theme-swatch);
 }
 
 .theme-button {
@@ -322,7 +342,7 @@ h1 {
 
 .theme-option:hover {
   border-color: var(--accent);
-  background: rgba(61, 174, 233, 0.12);
+  background: rgba(120, 140, 180, 0.12);
 }
 
 .swatch {
@@ -392,7 +412,7 @@ h1 {
 
 .stat {
   padding: 12px;
-  background: rgba(20, 28, 48, 0.6);
+  background: rgba(28, 34, 46, 0.45);
   border: 1px solid var(--border);
   border-radius: 8px;
 }
@@ -424,8 +444,8 @@ h1 {
 .state-list .state-pill {
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(61, 174, 233, 0.12);
-  border: 1px solid rgba(61, 174, 233, 0.25);
+  background: rgba(120, 140, 180, 0.12);
+  border: 1px solid rgba(120, 140, 180, 0.25);
   font-size: 0.75rem;
   color: var(--accent-strong);
 }
@@ -470,8 +490,14 @@ h1 {
   gap: 16px;
 }
 
+.v2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
 .console-card {
-  background: rgba(14, 21, 36, 0.7);
+  background: rgba(20, 26, 36, 0.6);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 14px;
@@ -484,7 +510,7 @@ h1 {
   display: grid;
   gap: 8px;
   padding-bottom: 10px;
-  border-bottom: 1px dashed rgba(61, 174, 233, 0.2);
+  border-bottom: 1px dashed rgba(120, 140, 180, 0.2);
 }
 
 .form-block:last-child {
@@ -492,7 +518,7 @@ h1 {
 }
 
 input {
-  background: rgba(9, 14, 24, 0.6);
+  background: rgba(12, 16, 24, 0.55);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 8px 10px;
@@ -505,13 +531,18 @@ input:focus {
 
 .btn {
   border: 1px solid var(--accent-strong);
-  background: rgba(61, 174, 233, 0.12);
+  background: rgba(120, 140, 180, 0.14);
   color: var(--accent-strong);
   padding: 8px 12px;
   border-radius: 6px;
   cursor: pointer;
   font-family: "Ubuntu Mono", "Courier New", monospace;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn.small {
+  padding: 6px 10px;
+  font-size: 0.75rem;
 }
 
 .btn:hover {
@@ -529,6 +560,53 @@ input:focus {
   border-bottom: 1px dashed rgba(255, 107, 107, 0.4);
 }
 
+.token-block {
+  display: grid;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.token {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(9, 14, 24, 0.7);
+  color: var(--accent-2);
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(20, 26, 36, 0.92);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast.hidden {
+  display: none;
+}
+
+.span-2 {
+  grid-column: 1 / -1;
+}
+
 .list-block h4 {
   margin: 6px 0;
 }
@@ -544,7 +622,8 @@ input:focus {
   padding: 8px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  background: rgba(12, 18, 32, 0.7);
+  background: rgba(20, 26, 36, 0.6);
+  position: relative;
 }
 
 .data-item strong {
@@ -565,9 +644,22 @@ input:focus {
   font-family: "Ubuntu Mono", "Courier New", monospace;
 }
 
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--border);
+  background: rgba(9, 14, 24, 0.7);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
 .console-output {
   margin-top: 18px;
-  background: rgba(10, 16, 28, 0.75);
+  background: rgba(16, 20, 28, 0.72);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 14px;
@@ -641,6 +733,7 @@ input:focus {
 @media (max-width: 1000px) {
   .overview-grid,
   .console-grid,
+  .v2-grid,
   .endpoint-grid,
   .services-grid,
   .how-grid {

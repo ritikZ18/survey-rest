@@ -6,4 +6,8 @@ public class AnswerQuestionRequestV2 {
     public int getAnswerChoice() {
         return answerChoice;
     }
+
+    public void setAnswerChoice(int answerChoice) {
+        this.answerChoice = answerChoice;
+    }
 }

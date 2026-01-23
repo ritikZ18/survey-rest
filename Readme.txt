@@ -64,6 +64,13 @@ Test results: 175/185 passed (94.6%)
 - All error cases handled properly
 - Note: 2 test cases require manual variable setup (documented in collection)
 
+## Automated Tests
+Run the full unit + regression test suite:
+```bash
+./gradlew test
+```
+See `TESTING.md` for details on V1/V2 coverage and test intent.
+
 ## UI Dashboard
 Open the UI at http://localhost:8080/ to explore live stats, browse surveys/items, and run core flows.
 Use the API Base URL field to point to a deployed environment.
@@ -82,13 +89,14 @@ SPRING_PROFILES_ACTIVE=v2 \
 DB_URL=jdbc:postgresql://localhost:5432/survey_rest \
 DB_USER=survey_user \
 DB_PASSWORD=survey_pass \
-JWT_SECRET=change-this-secret \
+JWT_SECRET=change-this-secret-change-this-secret \
 ./gradlew bootRun
 ```
 
 ### Teacher (Admin) flow
 - Register: `POST /api/v2/admin/register`
 - Login: `POST /api/v2/admin/login`
+- Copy the returned JWT token and use it in `Authorization: Bearer <JWT>`
 - Create survey: `POST /api/v2/surveys`
 - Add question: `POST /api/v2/surveys/{surveyId}/questions`
 - Create session + join code: `POST /api/v2/sessions`
@@ -100,6 +108,53 @@ JWT_SECRET=change-this-secret \
 - Answer question: `PUT /api/v2/student/answers/{questionId}`
 
 Student APIs never expose the correct answer.
+
+### Flyway
+V2 uses Flyway migrations located in `src/main/resources/db/migration`.
+
+### Demo seed data (V2)
+Flyway seeds a demo teacher and survey:
+- Teacher login: `demo@school.edu` / `demo1234`
+- Session join code: `123456`
+- Session join password: `classroom`
+
+## V2 Quickstart (Teacher + Students)
+
+### Teacher steps
+1. Login: `POST /api/v2/admin/login`
+2. Copy JWT from response.
+3. Create survey with JWT in `Authorization` header.
+4. Add questions with JWT.
+5. Create session with JWT to get `joinCode`.
+
+### Student steps
+1. Join with `joinCode`, password, and name.
+2. Copy student JWT from response.
+3. Load session: `GET /api/v2/student/session` with student JWT.
+4. Answer questions using question IDs.
+
+### Common error: “Failed to create session”
+This usually means the teacher JWT is missing or invalid.
+- Make sure you are using the JWT from `/api/v2/admin/login`.
+- Include `Authorization: Bearer <JWT>` on `/api/v2/sessions`.
+
+## Docker Compose (Postgres + App)
+Run the full V2 stack with one command:
+```bash
+docker compose up --build
+```
+Then open:
+- UI: http://localhost:8080/
+- V2 API: http://localhost:8080/api/v2
+
+Stop and remove containers:
+```bash
+docker compose down
+```
+
+### Environment (.env)
+Docker Compose reads environment variables from `.env` in the repo root.
+Update `.env` to change database credentials and JWT secret.
 
 ## Deployment
 See `DEPLOYMENT.md` for Docker and IBM Cloud Code Engine steps.
