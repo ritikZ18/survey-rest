@@ -69,7 +69,7 @@ Run the full unit + regression test suite:
 ```bash
 ./gradlew test
 ```
-See `TESTING.md` for details on V1/V2 coverage and test intent.
+See `docs/TESTING.md` for details on V1/V2 coverage and test intent.
 
 ## UI Dashboard
 Open the UI at http://localhost:8080/ to explore live stats, browse surveys/items, and run core flows.
@@ -157,7 +157,7 @@ Docker Compose reads environment variables from `.env` in the repo root.
 Update `.env` to change database credentials and JWT secret.
 
 ## Deployment
-See `DEPLOYMENT.md` for Docker and IBM Cloud Code Engine steps.
+See `docs/DEPLOYMENT.md` for Docker and IBM Cloud Code Engine steps.
 
 
 ## Technology Stack
